@@ -1,0 +1,269 @@
+﻿tag,country,city,latitude,longitude,since,until,level,slam,aliases
+Australian Open,Australia,Melbourne,-37.82,144.96,2000,2030,slam,1,
+Roland Garros,France,Paris,48.86,2.35,2000,2030,slam,1,French Open
+Wimbledon,United Kingdom,London,51.51,-0.13,2000,2030,slam,1,
+Us Open,United States,New York,40.71,-74.01,2000,2030,slam,1,US Open
+Indian Wells Masters,United States,Indian Wells,33.72,-116.3,2000,2030,m1000,,BNP Paribas Open
+Miami Masters,United States,Miami,25.76,-80.19,2000,2030,m1000,,Miami Open
+Monte Carlo Masters,Monaco,Monte Carlo,43.74,7.43,2000,2030,m1000,,Monte-Carlo Masters|Monte Carlo
+Rome Masters,Italy,Rome,41.9,12.5,2000,2030,m1000,,Internazionali BNL d'Italia
+Hamburg Masters,Germany,Hamburg,53.55,9.99,2000,2008,m1000,,
+Madrid Masters,Spain,Madrid,40.42,-3.7,2002,2030,m1000,,Mutua Madrid Open
+Canada Masters,Canada,Toronto,43.65,-79.38,2000,2030,m1000,,Rogers Cup|National Bank Open|Toronto Masters|Montreal Masters
+Cincinnati Masters,United States,Cincinnati,39.1,-84.51,2000,2030,m1000,,Western & Southern Open
+Shanghai Masters,China,Shanghai,31.23,121.47,2009,2030,m1000,,Rolex Shanghai Masters
+Paris Masters,France,Paris,48.86,2.35,2000,2030,m1000,,Paris Rolex Masters|Rolex Paris Masters
+Rotterdam,Netherlands,Rotterdam,51.92,4.48,2000,2030,m500,,ABN AMRO Open
+Dubai,United Arab Emirates,Dubai,25.2,55.27,2000,2030,m500,,Dubai Tennis Championships
+Rio de Janeiro,Brazil,Rio de Janeiro,-22.91,-43.17,2014,2030,m500,,Rio Open
+Acapulco,Mexico,Acapulco,16.85,-99.82,2000,2030,m500,,Mexican Open
+Barcelona,Spain,Barcelona,41.39,2.17,2000,2030,m500,,Barcelona Open
+Queen's Club,United Kingdom,London,51.51,-0.13,2000,2024,m500,,HSBC Championships|Queen's
+Halle,Germany,Halle,52.06,8.36,2000,2030,m500,,Terra Wortmann Open
+Washington,United States,Washington,38.91,-77.04,2000,2024,m500,,Citi Open
+Beijing,China,Beijing,39.9,116.41,2004,2030,m500,,China Open
+Tokyo,Japan,Tokyo,35.68,139.69,2000,2030,m500,,Rakuten Japan Open
+Basel,Switzerland,Basel,47.56,7.59,2000,2030,m500,,Swiss Indoors
+Vienna,Austria,Vienna,48.21,16.37,2000,2030,m500,,Erste Bank Open
+St. Petersburg,Russia,St. Petersburg,59.93,30.36,2000,2021,m500,,
+Valencia,Spain,Valencia,39.47,-0.38,2000,2015,m500,,
+Shenzhen,China,Shenzhen,22.54,114.06,2015,2017,m500,,
+Antwerp,Belgium,Antwerp,51.22,4.4,2016,2030,m500,,European Open
+Astana,Kazakhstan,Astana,51.17,71.43,2020,2030,m500,,Almaty Open|Almaty
+Munich,Germany,Munich,48.14,11.58,2000,2030,m500,,BMW Open
+Dallas,United States,Dallas,32.78,-96.8,2022,2030,m500,,
+Doha,Qatar,Doha,25.29,51.53,2000,2030,m500,,Qatar Open
+Indian Wells,United States,Indian Wells,33.72,-116.3,2000,2030,w1000,,
+Miami,United States,Miami,25.76,-80.19,2000,2030,w1000,,
+Madrid,Spain,Madrid,40.42,-3.7,2000,2030,w1000,,Mutua Madrid Open
+Rome,Italy,Rome,41.9,12.5,2000,2030,w1000,,Internazionali BNL d'Italia
+Montreal,Canada,Montreal,45.5,-73.57,2000,2030,w1000,,Rogers Cup|National Bank Open
+Cincinnati,United States,Cincinnati,39.1,-84.51,2000,2030,w1000,,Western & Southern Open
+Wuhan,China,Wuhan,30.59,114.31,2014,2030,w1000,,Dongfeng Voyah Wuhan Open
+Beijing,China,Beijing,39.9,116.41,2000,2030,w1000,,China Open
+Guadalajara,Mexico,Guadalajara,20.67,-103.35,2021,2030,w1000,,Guadalajara Open
+Dubai,United Arab Emirates,Dubai,25.2,55.27,2000,2030,w1000,,Dubai Duty Free Tennis Championships
+Doha,Qatar,Doha,25.29,51.53,2000,2030,w1000,,Qatar TotalEnergies Open
+Charleston,United States,Charleston,32.78,-79.93,2000,2030,w1000,,Credit One Charleston Open
+Abu Dhabi,United Arab Emirates,Abu Dhabi,24.45,54.38,2021,2030,w500,,Mubadala Abu Dhabi Open
+Adelaide,Australia,Adelaide,-34.93,138.6,2000,2030,w500,,
+Brisbane,Australia,Brisbane,-27.47,153.03,2000,2030,w500,,
+Sydney,Australia,Sydney,-33.87,151.21,2000,2022,w500,,
+Eastbourne,United Kingdom,Eastbourne,50.77,0.28,2000,2030,w500,,
+Berlin,Germany,Berlin,52.52,13.4,2000,2030,w500,,
+Bad Homburg,Germany,Bad Homburg,50.23,8.61,2021,2030,w500,,
+Stuttgart,Germany,Stuttgart,48.78,9.18,2000,2030,w500,,Porsche Tennis Grand Prix
+San Diego,United States,San Diego,32.72,-117.16,2021,2030,w500,,
+San Jose,United States,San Jose,37.34,-121.89,2000,2022,w500,,
+Tokyo,Japan,Tokyo,35.68,139.69,2000,2030,w500,,Pan Pacific Open
+Zhengzhou,China,Zhengzhou,34.75,113.63,2023,2030,w500,,
+Ningbo,China,Ningbo,29.87,121.55,2023,2030,w500,,
+Seoul,South Korea,Seoul,37.57,126.98,2000,2030,w500,,
+Ostrava,Czechia,Ostrava,49.82,18.26,2000,2030,w500,,
+Linz,Austria,Linz,48.31,14.29,2000,2030,w500,,Upper Austria Ladies Linz
+Monterrey,Mexico,Monterrey,25.69,-100.32,2000,2030,w500,,Abierto GNP Seguros
+Merida,Mexico,Merida,20.97,-89.62,2021,2030,w500,,
+Warsaw,Poland,Warsaw,52.23,21.01,2000,2030,w500,,BNP Paribas Warsaw Open
+Strasbourg,France,Strasbourg,48.57,7.75,2000,2030,w500,,Internationaux de Strasbourg
+Hamburg,Germany,Hamburg,53.55,9.99,2000,2030,w500,,
+Toronto,Canada,Toronto,43.65,-79.38,2000,2030,w1000,,
+Washington,United States,Washington,38.91,-77.04,2000,2030,w500,,Mubadala Citi DC Open
+Cleveland,United States,Cleveland,41.5,-81.69,2000,2030,w500,,Tennis in the Land
+Queen's Club,United Kingdom,London,51.51,-0.13,2025,2030,w500,,HSBC Championships
+Chicago,United States,Chicago,41.88,-87.63,2021,2023,w500,,
+Moscow,Russia,Moscow,55.76,37.62,2000,2030,w500,,Kremlin Cup
+St. Petersburg,Russia,St. Petersburg,59.93,30.36,2021,2022,w500,,
+Gippsland Trophy,Australia,Melbourne,-37.82,144.96,2021,2021,w500,,
+Grampians Trophy,Australia,Melbourne,-37.82,144.96,2021,2021,w500,,
+Yarra Valley Classic,Australia,Melbourne,-37.82,144.96,2021,2021,w500,,
+Antwerp,Belgium,Antwerp,51.22,4.4,2000,2024,w500,,
+Birmingham,United Kingdom,Birmingham,52.49,-1.89,2000,2024,w500,,Aegon Classic
+Brussels,Belgium,Brussels,50.85,4.35,2000,2013,w500,,
+Carlsbad,United States,San Diego,33.16,-117.35,2000,2014,w500,,La Costa
+Los Angeles,United States,Los Angeles,34.05,-118.24,2000,2010,w500,,LA Women's Tennis Championships
+New Haven,United States,New Haven,41.31,-72.92,2000,2018,w500,,Pilot Pen Tennis
+Stuttgart Masters,Germany,Stuttgart,48.78,9.18,2000,2001,m1000,,
+Stanford,United States,San Francisco,37.77,-122.42,2000,2017,w500,,Bank of the West Classic
+Zhuhai,China,Zhuhai,22.27,113.58,2000,2023,w500,,
+Adelaide,Australia,Adelaide,-34.933042,138.598059,2000,2026,m250,,Adelaide 1|Adelaide 2
+Almaty,Kazakhstan,Almaty,43.326936,76.91309,2024,2025,m250,,
+Amersfoort,Netherlands,Amersfoort,52.1561,5.3878,2002,2008,m250,,
+Amsterdam,Netherlands,Amsterdam,52.351914,4.914694,2000,2001,m250,,
+Antalya,Turkey,Antalya,36.891928,30.69803,2017,2021,m250,,
+Athens,Greece,Athens,37.9838,23.7275,2025,2025,m250,,
+Atlanta,United States,Atlanta,33.739457,-84.367642,2000,2024,m250,,
+ATP Rio de Janeiro,Brazil,Rio de Janeiro,-22.9068,-43.1729,2020,2020,m250,,
+Auckland,New Zealand,Auckland,-36.848055,174.763027,2000,2026,m250,,
+Bangkok,Thailand,Bangkok,13.751945,100.514699,2003,2013,m250,,
+Banja Luka,Bosnia and Herzegovina,Banja Luka,44.780405,17.179974,2023,2023,m250,,
+Bastad,Sweden,Bastad,56.431,12.853,2000,2025,m250,,
+Belgrade,Serbia,Belgrade,44.820591,20.466045,2009,2024,m250,,Belgrade 2
+Bogota,Colombia,Bogota,4.598369,-74.08529,2000,2015,m250,,
+Brighton,United Kingdom,Brighton,50.830346,-0.169974,2000,2000,m250,,
+Brisbane,Australia,Brisbane,-27.453085,153.033147,2009,2026,m250,,
+Brussels,Belgium,Brussels,50.835263,4.331371,2025,2025,m250,,
+Bucharest,Romania,Bucharest,44.435318,26.098001,2000,2026,m250,,
+Budapest,Hungary,Budapest,47.501952,19.081375,2017,2019,m250,,
+Buenos Aires,Argentina,Buenos Aires,-34.610715,-58.432513,2001,2026,m250,,
+Cagliari,Italy,Cagliari,39.222398,9.103981,2021,2021,m250,,
+Casablanca,Morocco,Casablanca,33.601922,-7.618313,2000,2015,m250,,
+Chengdu,China,Chengdu,30.671946,104.068074,2016,2025,m250,,
+Chennai,India,Chennai,13.091934,80.278053,2000,2017,m250,,
+Cologne,Germany,Cologne,50.93195,6.948059,2020,2020,m250,,Cologne 1|Cologne 2
+Copenhagen,Denmark,Copenhagen,55.6761,12.5683,2000,2003,m250,,
+Cordoba,Argentina,Cordoba,-31.4201,-64.1888,2019,2024,m250,,
+Costa Do Sauipe,Brazil,Costa do Sauipe,-12.431,-37.936,2001,2011,m250,,
+Delray Beach,United States,Delray Beach,26.4615,-80.0728,2000,2026,m250,,
+Dusseldorf,Germany,Dusseldorf,51.220374,6.779989,2000,2014,m250,,
+Eastbourne,United Kingdom,Eastbourne,50.768,0.2905,2009,2025,m250,,
+Estoril,Portugal,Estoril,38.705,-9.397,2000,2024,m250,,
+Florence,Italy,Florence,43.7696,11.2558,2022,2022,m250,,
+Geneva,Switzerland,Geneva,46.210008,6.140028,2015,2026,m250,,
+Gijon,Spain,Gijon,43.530016,-5.67,2022,2022,m250,,
+Great Ocean Road Open,Australia,Melbourne,-37.8136,144.9631,2021,2021,m250,,
+Gstaad,Switzerland,Gstaad,46.474,7.286,2000,2025,m250,,
+Hamburg,Germany,Hamburg,53.551971,9.998053,2009,2026,m250,,
+Hangzhou,China,Hangzhou,30.25192,120.168073,2024,2025,m250,,
+Ho Chi Minh City,Vietnam,Ho Chi Minh City,10.762125,106.702985,2005,2005,m250,,
+Hong Kong,Hong Kong,Hong Kong,22.306927,114.183064,2000,2026,m250,,
+Houston,United States,Houston,29.741273,-95.348436,2001,2026,m250,,
+Indianapolis,United States,Indianapolis,39.751934,-86.171994,2000,2009,m250,,
+Istanbul,Turkey,Istanbul,41.017602,28.974277,2015,2018,m250,,
+Johannesburg,South Africa,Johannesburg,-26.168099,28.028064,2009,2011,m250,,
+Kitzbuhel,Austria,Kitzbuhel,47.4464,12.3922,2000,2025,m250,,
+Kuala Lumpur,Malaysia,Kuala Lumpur,3.139797,101.688699,2009,2015,m250,,
+Las Vegas,United States,Las Vegas,36.1699,-115.1398,2006,2008,m250,,
+London,United Kingdom,London,51.5072,-0.1276,2000,2000,m250,,
+Los Angeles,United States,Los Angeles,34.0522,-118.2437,2000,2012,m250,,
+Los Cabos,Mexico,Los Cabos,22.8905,-109.9167,2016,2025,m250,,
+Lyon,France,Lyon,45.771954,4.828085,2000,2024,m250,,
+Mallorca,Spain,Calvia,39.565,2.506,2000,2025,m250,,
+Marbella,Spain,Marbella,36.51662,-4.88333,2021,2021,m250,,
+Marrakech,Morocco,Marrakech,31.6295,-7.9811,2016,2026,m250,,
+Marseille,France,Marseille,43.291925,5.373064,2000,2025,m250,,
+Melbourne,Australia,Melbourne,-37.8136,144.9631,2022,2022,m250,,
+Memphis,United States,Memphis,35.144701,-90.028777,2000,2017,m250,,
+Metz,France,Metz,49.120347,6.180026,2003,2025,m250,,
+Mexico City,Mexico,Mexico City,19.444388,-99.132934,2000,2000,m250,,
+Milan,Italy,Milan,45.471921,9.203063,2001,2005,m250,,
+Montpellier,France,Montpellier,43.610399,3.869986,2010,2026,m250,,
+Moscow,Russia,Moscow,55.75411,37.613577,2000,2021,m250,,
+Mumbai,India,Mumbai,19.068408,72.875839,2006,2007,m250,,
+Murray River Open,Australia,Melbourne,-37.8136,144.9631,2021,2021,m250,,
+Naples,Italy,Naples,40.8518,14.2681,2022,2022,m250,,
+New Haven,United States,New Haven,41.330383,-72.900005,2005,2010,m250,,
+New York,United States,New York,40.721562,-73.995718,2018,2020,m250,,
+Newport,United States,Newport,41.490399,-71.313358,2000,2024,m250,,
+Nice,France,Nice,43.716964,7.263078,2010,2016,m250,,
+Nottingham,United Kingdom,Nottingham,52.941084,-1.165706,2000,2016,m250,,
+Nur-Sultan,Kazakhstan,Nur-Sultan,51.181125,71.427774,2020,2021,m250,,
+Orlando,United States,Orlando,28.511923,-81.381976,2000,2000,m250,,
+Palermo,Italy,Palermo,38.126969,13.348081,2000,2006,m250,,
+Parma,Italy,Parma,44.810429,10.320031,2021,2021,m250,,
+Poertschach,Austria,Poertschach am Woerthersee,46.636,14.146,2006,2008,m250,,
+Pune,India,Pune,18.516394,73.851892,2018,2023,m250,,
+Quito,Ecuador,Quito,-0.213042,-78.501997,2015,2018,m250,,
+s Hertogenbosch,Netherlands,'s-Hertogenbosch,51.683337,5.316661,2000,2025,m250,,
+San Diego,United States,San Diego,32.718914,-117.150881,2021,2022,m250,,
+San Jose,United States,San Jose,37.3382,-121.8863,2000,2013,m250,,
+San Marino,San Marino,San Marino,43.936096,12.44177,2000,2000,m250,,
+Santiago,Chile,Santiago,-33.4489,-70.6693,2000,2026,m250,,
+Sao Paulo,Brazil,Sao Paulo,-23.556734,-46.626966,2012,2019,m250,,
+Scottsdale,United States,Scottsdale,33.4942,-111.9261,2000,2005,m250,,
+Seoul,South Korea,Seoul,37.568295,126.997785,2022,2022,m250,,
+Shanghai,China,Shanghai,31.218398,121.434559,2000,2004,m250,,
+Singapore,Singapore,Singapore,1.294979,103.853875,2021,2021,m250,,
+Sofia,Bulgaria,Sofia,42.685295,23.314708,2016,2023,m250,,
+Sopot,Poland,Sopot,54.4416,18.5601,2001,2007,m250,,
+St. Poelten,Austria,St. Poelten,48.2047,15.6256,2000,2005,m250,,
+Stockholm,Sweden,Stockholm,59.324127,18.0663,2000,2025,m250,,
+Stuttgart,Germany,Stuttgart,48.77998,9.199996,2001,2025,m250,,
+Stuttgart Outdoor,Germany,Stuttgart,48.7758,9.1829,2000,2000,m250,,
+Sydney,Australia,Sydney,-33.8688,151.2093,2000,2022,m250,,
+Tashkent,Uzbekistan,Tashkent,41.303828,69.268823,2000,2002,m250,,
+Tel Aviv,Israel,Tel Aviv,32.081937,34.768066,2022,2022,m250,,
+Toulouse,France,Toulouse,43.621905,1.447981,2000,2000,m250,,
+Umag,Croatia,Umag,45.4372,13.5257,2000,2025,m250,,
+Vina del Mar,Chile,Vina del Mar,-33.024898,-71.557083,2001,2014,m250,,
+Warsaw,Poland,Warsaw,52.230872,21.005347,2008,2008,m250,,
+Winston-Salem,United States,Winston-Salem,36.10543,-80.259995,2011,2025,m250,,
+Zagreb,Croatia,Zagreb,45.800007,15.999995,2006,2015,m250,,
+Zhuhai,China,Zhuhai,22.27889,113.565832,2019,2023,m250,,
+Acapulco,Mexico,Acapulco,16.849991,-99.915979,2009,2020,w250,,
+Auckland,New Zealand,Auckland,-36.848055,174.763027,2009,2026,w250,,
+Austin,United States,Austin,30.268895,-97.744724,2023,2026,w250,,
+Bad Gastein,Austria,Bad Gastein,47.115,13.134,2009,2015,w250,,
+Baku,Azerbaijan,Baku,40.397218,49.860271,2011,2015,w250,,
+Barcelona,Spain,Barcelona,41.3874,2.1686,2009,2012,w250,,
+Bastad,Sweden,Bastad,56.431,12.853,2009,2017,w250,,
+Biel,Switzerland,Biel,47.16659,7.250038,2017,2017,w250,,
+Bogota,Colombia,Bogota,4.598369,-74.08529,2009,2026,w250,,
+Bol,Croatia,Bol,43.2617,16.655,2016,2017,w250,,
+Bucharest,Romania,Bucharest,44.435318,26.098001,2014,2019,w250,,
+Budapest,Hungary,Budapest,47.501952,19.081375,2009,2024,w250,,
+Calvia,Spain,Calvia,39.565,2.506,2017,2017,w250,,
+Chennai,India,Chennai,13.091934,80.278053,2022,2025,w250,,
+Cluj-Napoca,Romania,Cluj-Napoca,46.788422,23.598446,2021,2026,w250,,Cluj-Napoca 1|Cluj-Napoca 2
+Copenhagen,Denmark,Copenhagen,55.6761,12.5683,2010,2012,w250,,
+Courmayeur,Italy,Courmayeur,45.791,6.968,2021,2021,w250,,
+Dallas,United States,Dallas,32.771958,-96.794687,2011,2012,w250,,
+Estoril,Portugal,Estoril,38.705,-9.397,2009,2012,w250,,
+Fes,Morocco,Fes,34.0331,-5.0003,2009,2012,w250,,
+Florianopolis,Brazil,Florianopolis,-27.578039,-48.521966,2013,2016,w250,,
+Gdynia,Poland,Gdynia,54.520379,18.530021,2021,2021,w250,,
+Granby,Canada,Granby,45.4,-72.73,2022,2022,w250,,
+Gstaad,Switzerland,Gstaad,46.474,7.286,2016,2018,w250,,
+Guangzhou,China,Guangzhou,23.124723,113.261785,2009,2025,w250,,
+Hiroshima,Japan,Hiroshima,34.389781,132.440967,2018,2019,w250,,
+Hobart,Australia,Hobart,-42.850009,147.29503,2009,2026,w250,,
+Hong Kong,Hong Kong,Hong Kong,22.306927,114.183064,2014,2025,w250,,
+Hua Hin,Thailand,Hua Hin,12.56971,99.944328,2019,2024,w250,,Hua Hin 2
+Iasi,Romania,Iasi,47.168347,27.574947,2024,2025,w250,,
+Istanbul,Turkey,Istanbul,41.017602,28.974277,2009,2022,w250,,
+Japan Open Tokyo,Japan,Tokyo,35.6762,139.6503,2016,2016,w250,,
+Jiujiang,China,Jiujiang,29.72998,115.980042,2024,2025,w250,,
+Jurmala,Latvia,Jurmala,56.968,23.77,2019,2019,w250,,
+Kaohsiung,Taiwan,Kaohsiung,22.633307,120.266602,2016,2016,w250,,
+Katowice,Poland,Katowice,50.26038,19.020017,2013,2016,w250,,
+Kuala Lumpur,Malaysia,Kuala Lumpur,3.139797,101.688699,2010,2017,w250,,
+Lausanne,Switzerland,Lausanne,46.530427,6.650023,2019,2023,w250,,
+Lexington,United States,Lexington,38.050015,-84.500021,2020,2020,w250,,
+Limoges,France,Limoges,45.829979,1.249991,2019,2019,w250,,
+Lugano,Switzerland,Lugano,46.000382,8.966677,2018,2019,w250,,
+Luxembourg,Luxembourg,Luxembourg,49.61166,6.130003,2009,2021,w250,,
+Lyon,France,Lyon,45.771954,4.828085,2020,2023,w250,,
+Mallorca,Spain,Calvia,39.565,2.506,2016,2019,w250,,
+Marbella,Spain,Marbella,36.51662,-4.88333,2009,2011,w250,,
+Marrakech,Morocco,Marrakech,31.6295,-7.9811,2013,2015,w250,,
+Melbourne,Australia,Melbourne,-37.8136,144.9631,2022,2022,w250,,Melbourne 1|Melbourne 2
+Memphis,United States,Memphis,35.144701,-90.028777,2009,2013,w250,,
+Monastir,Tunisia,Monastir,35.730702,10.767295,2022,2024,w250,,
+Nanchang,China,Nanchang,28.681938,115.87805,2016,2023,w250,,
+New York,United States,New York,40.721562,-73.995718,2019,2019,w250,,
+Nottingham,United Kingdom,Nottingham,52.941084,-1.165706,2015,2025,w250,,
+Nur-Sultan,Kazakhstan,Nur-Sultan,51.181125,71.427774,2021,2021,w250,,
+Nuremberg,Germany,Nuremberg,49.4521,11.0767,2013,2015,w250,,
+Nurnberg,Germany,Nuremberg,49.4521,11.0767,2016,2019,w250,,
+Oeiras,Portugal,Oeiras,38.691,-9.31,2013,2014,w250,,
+Osaka,Japan,Osaka,34.691095,135.503754,2009,2025,w250,,
+Palermo,Italy,Palermo,38.126969,13.348081,2009,2024,w250,,
+Parma,Italy,Parma,44.810429,10.320031,2022,2022,w250,,
+Pattaya,Thailand,Pattaya,12.9236,100.8825,2009,2015,w250,,
+Phillip Island Trophy,Australia,Melbourne,-37.8136,144.9631,2021,2021,w250,,
+Ponte Vedra Beach,United States,Ponte Vedra Beach,30.24,-81.385,2009,2010,w250,,
+Portoroz,Slovenia,Portoroz,45.514,13.591,2009,2022,w250,,
+Prague,Czechia,Prague,50.086967,14.422939,2009,2025,w250,,
+Quebec City,Canada,Quebec City,46.8139,-71.208,2009,2018,w250,,
+Rabat,Morocco,Rabat,34.025307,-6.836408,2016,2026,w250,,
+Rio de Janeiro,Brazil,Rio de Janeiro,-22.907308,-43.212117,2014,2016,w250,,
+Rouen,France,Rouen,49.430405,1.079975,2024,2026,w250,,
+'s-Hertogenbosch,Netherlands,'s-Hertogenbosch,51.683337,5.316661,2009,2025,w250,,
+Sao Paulo,Brazil,Sao Paulo,-23.556734,-46.626966,2025,2025,w250,,
+Shenzhen,China,Shenzhen,22.548097,114.061154,2012,2020,w250,,
+Singapore,Singapore,Singapore,1.294979,103.853875,2025,2025,w250,,
+Taipei,Taiwan,Taipei,25.035833,121.568333,2017,2018,w250,,
+Tallinn,Estonia,Tallinn,59.433877,24.728041,2022,2022,w250,,
+Tashkent,Uzbekistan,Tashkent,41.303828,69.268823,2009,2019,w250,,
+Tenerife,Spain,Guia de Isora,28.211,-16.779,2021,2021,w250,,
+Tianjin,China,Tianjin,39.082772,117.196607,2014,2019,w250,,
+Paris,France,Paris,48.858092,2.352992,2009,2014,w500,,

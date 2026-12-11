@@ -1,0 +1,12 @@
+# 教练关系数据采集流水线依赖
+# 先补装本机缺失的 typing_extensions，否则 beautifulsoup4 无法导入
+# pip install -U typing_extensions
+
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+pandas>=2.0          # 可选：后续做统计 / 导出 Excel 时方便
+
+# 若官网为 JS 渲染（默认 requests 抓不到教练信息），再装：
+# pip install playwright
+# playwright install chromium

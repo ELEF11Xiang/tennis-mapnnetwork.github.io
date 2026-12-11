@@ -1,0 +1,13 @@
+# 原始数据（体积大，且非站点运行所需；超过 GitHub 100MB 单文件上限）
+tennis-sackmann-archive-main.zip
+tennis-sackmann-archive-main/
+data/raw/
+
+# 本地工具 / 配置
+.claude/
+
+# 系统与构建产物
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

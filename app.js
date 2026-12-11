@@ -1,0 +1,1005 @@
+/* =============================================================
+   球场之上 · 主脚本
+   数据：data/matches_{tour}.csv、data/catalogue_{tour}.json、
+        data/data_manifest.json、data/world_110m_admin_0_countries.geojson
+   页面：数据切片 / 世界地图 / 关系网络（方法说明并入数据切片页）
+   ============================================================= */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const LEVELS = {
+  slam:      { label: "大满贯",       short: "GS",   color: "#e6b422", group: "slam",  map: true,  rank: 0 },
+  m1000:     { label: "ATP 1000",     short: "1000", color: "#3f7fbf", group: "1000",  map: true,  rank: 1 },
+  w1000:     { label: "WTA 1000",     short: "1000", color: "#3f7fbf", group: "1000",  map: true,  rank: 1 },
+  m500:      { label: "ATP 500",      short: "500",  color: "#4f9a63", group: "500",   map: true,  rank: 2 },
+  w500:      { label: "WTA 500",      short: "500",  color: "#4f9a63", group: "500",   map: true,  rank: 2 },
+  m250:      { label: "ATP 250",      short: "250",  color: "#9a9a8c", group: "250",   map: false, rank: 3 },
+  w250:      { label: "WTA 250",      short: "250",  color: "#9a9a8c", group: "250",   map: false, rank: 3 },
+  finals:    { label: "年终总决赛",   short: "F",    color: "#8c5aa8", group: "finals",map: false, rank: 1.5 },
+  team:      { label: "团体赛",       short: "TEAM", color: "#b5764a", group: "team",  map: false, rank: 4 },
+  legacy:    { label: "旧分级 T1—T5", short: "T",    color: "#b7b3a4", group: "legacy",map: false, rank: 5 },
+  challenger:{ label: "挑战赛 / 低级别", short: "CH", color: "#c9c5b5", group: "other", map: false, rank: 6 },
+  other:     { label: "其他",         short: "?",    color: "#c9c5b5", group: "other", map: false, rank: 6 }
+};
+
+// 地图上可切换显示的级别组。总决赛与团体赛在数据里没有可定位的举办城市
+// （总决赛仅 WTA 早期 2 城，团体赛全为主客场制），因此不提供开关，也不出现在图例中。
+const MAP_GROUPS = [
+  { key: "slam", label: "大满贯", color: "#e6b422", on: true },
+  { key: "1000", label: "1000 赛", color: "#3f7fbf", on: true },
+  { key: "500",  label: "500 赛",  color: "#4f9a63", on: true },
+  { key: "250",  label: "250 及以下", color: "#9a9a8c", on: false }
+];
+
+const state = {
+  tour: document.documentElement.dataset.tour === "wta" ? "wta" : "atp",
+  page: document.documentElement.dataset.page || "home",
+  loading: true,
+  error: "",
+  matches: [],
+  players: new Map(),
+  profiles: new Map(),
+  events: new Map(),
+  cities: new Map(),
+  world: [],
+  manifest: null,
+  eventWebsites: {},
+  year: "all",
+  level: "map",
+  surface: "all",
+  mapGroups: new Set(MAP_GROUPS.filter((g) => g.on).map((g) => g.key)),
+  mapZoom: 1.12,
+  mapCenter: { x: 500, y: 250 },
+  mapDrag: null,
+  selectedCity: "",
+  hoveredCity: "",
+  focusedCity: "",
+  search: "",
+  selectedPlayer: "",
+  edgeThreshold: 2
+};
+
+const cache = new Map();
+let loadGeneration = 0;
+
+/* ------------------------------ 工具 ------------------------------ */
+const byId = (id) => document.getElementById(id);
+const fmt = (n) => new Intl.NumberFormat("zh-CN").format(n);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const levelOf = (key) => LEVELS[key] || LEVELS.other;
+const levelColor = (key) => levelOf(key).color;
+const groupOf = (key) => levelOf(key).group;
+function cityKey(city, country) {
+  const normalize = (value) => String(value || "").normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’`]/g, "")
+    .replace(/[^A-Za-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ").trim().toLowerCase();
+  const normalizedCountry = country === "United States of America" ? "United States" : country;
+  return `${normalize(city)}|${normalize(normalizedCountry)}`;
+}
+
+function svgEl(name, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') { cell += '"'; i += 1; } else quoted = !quoted;
+    } else if (ch === "," && !quoted) { row.push(cell); cell = ""; }
+    else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i += 1;
+      row.push(cell);
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function parseMatches(text) {
+  const rows = parseCSV(text.replace(/^\uFEFF/, ""));
+  const head = rows.shift() || [];
+  const col = Object.fromEntries(head.map((name, index) => [name, index]));
+  const matches = [];
+  for (const values of rows) {
+    const get = (name) => values[col[name]] || "";
+    const date = get("date");
+    if (date.length !== 8) continue;
+    matches.push({
+      tid: get("tid"), name: get("name"), level: get("level"), surface: get("surface"),
+      date, year: date.slice(0, 4), round: get("round"),
+      w: get("w"), wn: get("wn"), wioc: get("wioc"), wrk: get("wrk"),
+      l: get("l"), ln: get("ln"), lioc: get("lioc"), lrk: get("lrk"),
+      score: get("score")
+    });
+  }
+  return matches;
+}
+
+/* ------------------------------ 数据加载 ------------------------------ */
+async function fetchJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} 读取失败（HTTP ${res.status}）`);
+  return res.json();
+}
+
+const DATA_FILES = {
+  matches: (tour) => `./data/matches_${tour}.csv`,
+  catalogue: (tour) => `./data/catalogue_${tour}.json`,
+  players: (tour) => `./data/players_${tour}.json`
+};
+
+async function fetchTour(tour) {
+  if (!cache.has(tour)) {
+    cache.set(tour, (async () => {
+      const [csvRes, catalogue, manifest, playersRes, world, websites] = await Promise.all([
+        fetch(DATA_FILES.matches(tour)),
+        fetchJSON(DATA_FILES.catalogue(tour)),
+        fetchJSON("./data/data_manifest.json"),
+        fetchJSON(DATA_FILES.players(tour)).catch(() => ({ players: [] })),
+        state.world.length ? Promise.resolve(null) : fetchJSON("./data/world_110m_admin_0_countries.geojson"),
+        fetchJSON("./data/event_websites.json").catch(() => ({}))
+      ]);
+      if (!csvRes.ok) throw new Error(`data/matches_${tour}.csv 读取失败（HTTP ${csvRes.status}）`);
+      const matches = parseMatches(await csvRes.text());
+      const profiles = new Map((playersRes.players || []).map((p) => [p.id, p]));
+      return { matches, catalogue, manifest, world, profiles, websites };
+    })());
+  }
+  try {
+    return await cache.get(tour);
+  } catch (error) {
+    cache.delete(tour);
+    throw error;
+  }
+}
+
+async function activateTour(tour, { resetState = true } = {}) {
+  if (tour !== "atp" && tour !== "wta") return;
+  const generation = ++loadGeneration;
+  state.tour = tour;
+  state.loading = true;
+  state.error = "";
+  updateTourLabels();
+  if (resetState) {
+    state.year = "all";
+    state.surface = "all";
+    state.level = "map";
+    state.search = "";
+    state.selectedPlayer = "";
+    state.selectedCity = "";
+    state.hoveredCity = "";
+    state.focusedCity = "";
+  }
+  setStatusBanner(`正在读取 ${tour.toUpperCase()} 数据…`);
+  try {
+    const data = await fetchTour(tour);
+    if (generation !== loadGeneration) return;
+    state.matches = data.matches;
+    state.manifest = data.manifest;
+    state.profiles = data.profiles || new Map();
+    state.eventWebsites = data.websites || {};
+    if (data.world) state.world = data.world.features.filter((f) => f.geometry);
+    indexPlayers();
+    indexEvents(data.catalogue);
+    state.loading = false;
+    populateFilters();
+    syncFormControls();
+    renderAll();
+  } catch (error) {
+    if (generation !== loadGeneration) return;
+    state.loading = false;
+    state.error = error.message;
+    setStatusBanner(`数据读取失败：${error.message}。请在本目录运行 python -m http.server 8010 后访问 http://localhost:8010，不要直接双击 index.html。`);
+    if (byId("mapStatus")) byId("mapStatus").textContent = "数据尚未载入";
+  }
+}
+
+function setStatusBanner(text) {
+  const el = byId("dataStatus");
+  if (el) el.textContent = text;
+}
+
+function indexPlayers() {
+  state.players = new Map();
+  for (const m of state.matches) {
+    if (!state.players.has(m.w)) state.players.set(m.w, { id: m.w, name: m.wn, ioc: m.wioc });
+    if (!state.players.has(m.l)) state.players.set(m.l, { id: m.l, name: m.ln, ioc: m.lioc });
+  }
+}
+
+function indexEvents(catalogue) {
+  state.events = new Map();
+  state.eventByTourney = new Map();
+  for (const event of catalogue.events) {
+    state.events.set(event.id, event);
+    state.eventByTourney.set(event.id.split(":").slice(1).join(":"), event);
+  }
+  state.cities = new Map();
+  for (const city of catalogue.cities) state.cities.set(city.key, { ...city, events: [...city.events] });
+}
+
+/* ------------------------------ 筛选 ------------------------------ */
+function matchInLevelGroup(m, levelFilter) {
+  if (levelFilter === "all") return true;
+  if (levelFilter === "map") return levelOf(m.level).map;
+  if (levelFilter === "slam") return m.level === "slam";
+  if (levelFilter === "1000") return m.level === "m1000" || m.level === "w1000";
+  if (levelFilter === "500") return m.level === "m500" || m.level === "w500";
+  if (levelFilter === "250") return m.level === "m250" || m.level === "w250";
+  return true;
+}
+
+function filteredMatches() {
+  return state.matches.filter((m) =>
+    (state.year === "all" || m.year === state.year) &&
+    (state.surface === "all" || m.surface === state.surface) &&
+    matchInLevelGroup(m, state.level));
+}
+
+function mapLevelMatches(event) {
+  if (state.level === "map") return levelOf(event.level).map || groupOf(event.level) === "250";
+  return matchInLevelGroup(event, state.level);
+}
+
+function mapScopeMatches(event) {
+  return (state.year === "all" || String(event.year) === state.year) &&
+    mapLevelMatches(event) &&
+    (state.surface === "all" || event.surface === state.surface);
+}
+
+function filteredEvents() {
+  const events = [];
+  for (const event of state.events.values()) {
+    if (!mapScopeMatches(event)) continue;
+    if (event.lat === null || event.lon === null) continue;
+    if (!state.mapGroups.has(groupOf(event.level))) continue;
+    events.push(event);
+  }
+  return events;
+}
+
+/** 地图标记只绘制“城市 + 级别组”的最高级别色；目录里低级别城市也能被看到，
+ *  但城市卡片仍是“这张地图上有什么”，由开关控制。这里单独给出“当前可见于地图”的事件集合。 */
+function eventsVisibleOnMap() {
+  return [...state.events.values()].filter((event) => {
+    if (!mapScopeMatches(event)) return false;
+    if (!state.mapGroups.has(groupOf(event.level))) return false;
+    return true;
+  });
+}
+
+/* ------------------------------ 数据切片 ------------------------------ */
+function populateFilters() {
+  const years = [...new Set(state.matches.map((m) => m.year))].sort();
+  const options = `<option value="all">全部赛季</option>` + years.map((y) => `<option value="${y}">${y} 赛季</option>`).join("");
+  for (const id of ["seasonFilter", "networkSeasonFilter"]) {
+    const select = byId(id);
+    select.innerHTML = options;
+    select.value = state.year;
+  }
+  const note = byId("statMatchesNote");
+  const mf = state.manifest?.tours?.[state.tour];
+  if (note && mf) {
+    note.textContent = `已排除 ${fmt(mf.walkovers_excluded)} 条 W/O 弃权；${fmt(mf.retired_included)} 条退赛记录按源数据保留`;
+  }
+}
+
+function syncFormControls() {
+  byId("seasonFilter").value = state.year;
+  byId("networkSeasonFilter").value = state.year;
+  byId("levelFilter").value = state.level;
+  byId("surfaceFilter").value = state.surface;
+  byId("networkSearch").value = state.search;
+  byId("showMinor").checked = state.mapGroups.has("250");
+  byId("edgeThreshold").value = String(state.edgeThreshold);
+  byId("edgeThresholdValue").textContent = String(state.edgeThreshold);
+}
+
+function buildStats(matches) {
+  const players = new Map();
+  const pairs = new Map();
+  for (const m of matches) {
+    for (const [id, name, ioc, win] of [[m.w, m.wn, m.wioc, 1], [m.l, m.ln, m.lioc, 0]]) {
+      let p = players.get(id);
+      if (!p) {
+        p = { id, name, ioc, appearances: 0, wins: 0, opponents: new Set() };
+        players.set(id, p);
+      }
+      p.appearances += 1;
+      p.wins += win;
+      p.opponents.add(id === m.w ? m.l : m.w);
+    }
+    const [a, b] = m.w < m.l ? [m.w, m.l] : [m.l, m.w];
+    const key = `${a}|${b}`;
+    let pair = pairs.get(key);
+    if (!pair) { pair = { a, b, count: 0, last: "" }; pairs.set(key, pair); }
+    pair.count += 1;
+    if (m.date > pair.last) pair.last = m.date;
+  }
+  return { players, pairs };
+}
+
+function renderStats(matches, stats) {
+  byId("statMatches").textContent = fmt(matches.length);
+  byId("statPlayers").textContent = fmt(stats.players.size);
+  byId("statEvents").textContent = fmt(filteredEvents().length);
+  byId("statRivalries").textContent = fmt([...stats.pairs.values()].filter((p) => p.count >= 3).length);
+  const levelText = { all: "全部级别", map: "地图级别", slam: "仅大满贯", "1000": "仅 1000 赛", "500": "仅 500 赛", "250": "仅 250 赛" }[state.level] || state.level;
+  byId("filterCaption").textContent = `${state.year === "all" ? "全部赛季" : state.year + " 赛季"} · ${levelText} · ${state.surface === "all" ? "全部场地" : state.surface} · ${fmt(matches.length)} 场`;
+}
+
+function renderTimeline(matches) {
+  const svg = byId("seasonChart");
+  const years = Array.from({ length: 2026 - 2000 + 1 }, (_, i) => String(2000 + i));
+  const counts = years.map((y) => matches.filter((m) => m.year === y).length);
+  const max = Math.max(...counts, 1);
+  const W = 1200, top = 26, bottom = 210, left = 40, right = 10;
+  const slot = (W - left - right) / years.length;
+  const bar = slot * 0.62;
+  const parts = [];
+  for (const f of [0, 0.5, 1]) {
+    const y = bottom - (bottom - top) * f;
+    parts.push(`<line class="chart-gridline" x1="${left}" x2="${W - right}" y1="${y}" y2="${y}"></line>`);
+    parts.push(`<text class="chart-axis" x="${left - 8}" y="${y + 4}" text-anchor="end">${f ? fmt(Math.round(max * f)) : "0"}</text>`);
+  }
+  years.forEach((year, i) => {
+    const h = (bottom - top) * counts[i] / max;
+    const x = left + i * slot + (slot - bar) / 2;
+    const y = bottom - h;
+    const active = state.year === year ? " is-active" : "";
+    parts.push(`<g class="timeline-item${active}" data-year="${year}" tabindex="0" role="button" aria-label="${year} 赛季，${counts[i]} 场">
+      <rect class="chart-hit" x="${left + i * slot}" y="${top}" width="${slot}" height="${bottom - top + 26}" fill="transparent"></rect>
+      <rect class="chart-bar" x="${x}" y="${y}" width="${bar}" height="${Math.max(h, 0)}" rx="1.5"></rect>
+      <text class="chart-value" x="${x + bar / 2}" y="${y - 5}" text-anchor="middle">${counts[i] >= 1000 ? Math.round(counts[i] / 100) / 10 + "k" : counts[i]}</text>
+      <text class="chart-year" x="${x + bar / 2}" y="${bottom + 20}" text-anchor="middle">${year.slice(2)}</text>
+      <title>${year}：${fmt(counts[i])} 场</title>
+    </g>`);
+  });
+  svg.innerHTML = parts.join("");
+  svg.querySelectorAll(".timeline-item").forEach((g) => {
+    const go = () => {
+      state.year = state.year === g.dataset.year ? "all" : g.dataset.year;
+      byId("seasonFilter").value = state.year;
+      byId("networkSeasonFilter").value = state.year;
+      renderAll();
+    };
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+
+  const gap = byId("dataGapNotice");
+  const mf = state.manifest?.tours?.[state.tour];
+  if (mf && mf.coverage_end) {
+    const end = mf.coverage_end;
+    const endLabel = `${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}`;
+    if (mf.last_year_months_missing?.length) {
+      gap.hidden = false;
+      gap.textContent = `${mf.tour.toUpperCase()} 数据止于 ${endLabel}，${end.slice(0, 4)} 年 6 月及之后的赛季记录尚未进入本地文件；运行 scripts/build_data.py 重新合并后可补齐。`;
+    } else {
+      gap.hidden = true;
+    }
+  }
+}
+
+function renderLevelBars(matches) {
+  const counts = new Map();
+  for (const m of matches) counts.set(m.level, (counts.get(m.level) || 0) + 1);
+  const total = matches.length || 1;
+  const order = ["slam", "m1000", "w1000", "m500", "w500", "m250", "w250", "finals", "legacy", "team", "challenger", "other"];
+  const rows = order.filter((k) => counts.get(k)).map((k) => {
+    const info = levelOf(k);
+    const value = counts.get(k);
+    const pct = value / total * 100;
+    return `<div class="level-bar${info.map ? "" : " is-hidden-level"}">
+      <span class="level-name"><i style="background:${info.color}"></i>${esc(info.label)}</span>
+      <span class="level-track"><span class="level-fill" style="width:${pct.toFixed(1)}%;background:${info.color}"></span></span>
+      <span class="level-value">${fmt(value)}</span>
+    </div>`;
+  }).join("");
+  byId("levelBars").innerHTML = rows || '<p class="chart-description">当前筛选下没有赛果。</p>';
+}
+
+function renderInsight(stats) {
+  const top = [...stats.pairs.values()].sort((a, b) => b.count - a.count)[0];
+  const title = byId("insightTitle");
+  const text = byId("insightText");
+  if (!top) {
+    title.textContent = "级别是地图的颜色来源";
+    text.textContent = "当前筛选下暂无可呈现的交手记录，试试更换赛季或级别。";
+    return;
+  }
+  const a = state.players.get(top.a);
+  const b = state.players.get(top.b);
+  title.textContent = `${a?.name || "?"} × ${b?.name || "?"}`;
+  text.textContent = `在当前筛选范围内交手 ${top.count} 场，是出现频次最高的组合。高频相遇说明两人长期处于同一赛段，但不代表场外关系，也不等于势均力敌。`;
+}
+
+/* ------------------------------ 世界地图 ------------------------------ */
+const MAP_W = 1000, MAP_H = 500, MIN_ZOOM = 1, MAX_ZOOM = 9;
+const project = (lon, lat) => [((lon + 180) / 360) * MAP_W, ((90 - lat) / 180) * MAP_H];
+
+function currentView() {
+  const w = MAP_W / state.mapZoom, h = MAP_H / state.mapZoom;
+  const x = Math.min(Math.max(state.mapCenter.x - w / 2, 0), MAP_W - w);
+  const y = Math.min(Math.max(state.mapCenter.y - h / 2, 0), MAP_H - h);
+  return { x, y, width: w, height: h };
+}
+
+function geometryPath(geometry) {
+  const polys = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  return polys.map((poly) => poly[0].map((c, i) => {
+    const [x, y] = project(c[0], c[1]);
+    return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join("") + "Z").join("");
+}
+
+function mapGroupOn(level) {
+  return state.mapGroups.has(groupOf(level));
+}
+
+function cityDisplayLevel(cityEvents) {
+  // 城市标记颜色取该城市当前可见的最高级别
+  const sorted = [...cityEvents].sort((a, b) => levelOf(a.level).rank - levelOf(b.level).rank);
+  return sorted[0]?.level || "other";
+}
+
+function renderMap() {
+  const svg = byId("worldMap");
+  if (!svg || !state.world.length) return;
+  const events = filteredEvents();
+  const view = currentView();
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
+  svg.replaceChildren();
+
+  for (const feature of state.world) {
+    svg.append(svgEl("path", { class: "country-shape", d: geometryPath(feature.geometry), "aria-hidden": "true" }));
+  }
+
+  // 城市聚合：同一城市同组级别合并，不同级别用胶囊形标记并排
+  const byCity = new Map();
+  for (const event of events) {
+    const key = cityKey(event.city, event.country);
+    if (!byCity.has(key)) byCity.set(key, []);
+    byCity.get(key).push(event);
+  }
+
+  const scale = 1 / state.mapZoom;
+  const markers = [];
+  for (const [key, cityEvents] of byCity) {
+    const groups = new Map();
+    for (const e of cityEvents) {
+      const g = groupOf(e.level);
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(e);
+    }
+    const [x, y] = project(cityEvents[0].lon, cityEvents[0].lat);
+    const entries = [...groups.entries()].sort((a, b) => levelOf(a[1][0].level).rank - levelOf(b[1][0].level).rank);
+    const mostRecent = cityEvents.reduce((best, e) => (e.year > best.year ? e : best), cityEvents[0]);
+    const matches = cityEvents.reduce((sum, e) => sum + e.matches, 0);
+    const radius = Math.max(2.1, Math.min(2.6 + Math.sqrt(matches) * 0.24, 7.5)) * scale;
+    const selected = state.selectedCity === key;
+
+    const g = svgEl("g", {
+      class: `city-marker${selected ? " is-selected" : ""}`,
+      "data-city-key": key,
+      tabindex: "0",
+      role: "button",
+      "aria-pressed": String(selected),
+      "aria-label": `${mostRecent.city}, ${mostRecent.country}：${cityEvents.length} 个赛事`
+    });
+    const title = svgEl("title");
+    title.textContent = `${mostRecent.city}, ${mostRecent.country} · ${entries.map(([grp, list]) => `${grp}（${list.length}）`).join(" · ")}`;
+    g.append(title);
+
+    if (entries.length === 1) {
+      g.append(svgEl("circle", {
+        class: "marker-dot", cx: x, cy: y, r: radius, fill: levelColor(entries[0][1][0].level)
+      }));
+    } else {
+      // 同城多级别：横向胶囊，每段一个级别色
+      const segW = radius * 1.6;
+      const totalW = segW * entries.length;
+      let offset = -totalW / 2;
+      for (const [, list] of entries) {
+        g.append(svgEl("rect", {
+          class: "marker-pill", x: (x + offset).toFixed(2), y: (y - radius * 0.62).toFixed(2),
+          width: segW.toFixed(2), height: (radius * 1.24).toFixed(2), rx: (radius * 0.62).toFixed(2),
+          fill: levelColor(list[0].level)
+        }));
+        offset += segW;
+      }
+    }
+    g.append(svgEl("circle", { class: "marker-hit", cx: x, cy: y, r: Math.max(radius * 1.4 + 3 * scale, 8 * scale), fill: "transparent" }));
+    g.addEventListener("click", () => selectCity(key));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCity(key); } });
+    markers.push(g);
+  }
+  for (const g of markers) svg.append(g);
+
+  // 图例状态
+  document.querySelectorAll("#mapLegend span").forEach((span) => {
+    span.dataset.on = String(state.mapGroups.has(span.dataset.group));
+  });
+
+  const citiesCount = byCity.size;
+  const total = [...state.events.values()].filter((e) =>
+    mapScopeMatches(e) && state.mapGroups.has(groupOf(e.level))).length;
+  const unlocated = total - events.length;
+  byId("mapStatus").textContent = `${state.tour.toUpperCase()} · ${fmt(events.length)} 个赛事落点于 ${citiesCount} 个城市 · 当前筛选内另有 ${fmt(unlocated)} 个未定位`;
+  renderUnlocated();
+}
+
+function renderUnlocated() {
+  const all = [...state.events.values()].filter((e) =>
+    mapScopeMatches(e) && state.mapGroups.has(groupOf(e.level)) && (e.lat === null || e.lon === null));
+  byId("unlocatedCount").textContent = `${fmt(all.length)} 个`;
+  const list = byId("unlocatedList");
+  if (!all.length) {
+    list.innerHTML = '<p class="unlocated-empty">当前筛选下所有赛事都能在地图上定位。</p>';
+    return;
+  }
+  const sorted = all.sort((a, b) => (b.year - a.year) || a.name.localeCompare(b.name)).slice(0, 60);
+  list.innerHTML = sorted.map((e) => `<div class="unlocated-item"><span>${esc(e.name)}</span><span>${esc(levelOf(e.level).label)}</span><span>${esc(e.year)}</span></div>`).join("");
+}
+
+function selectCity(key, toggle = true) {
+  state.selectedCity = toggle && state.selectedCity === key ? "" : key;
+  const city = state.cities.get(key);
+  if (city) {
+    const [x, y] = project(city.lon, city.lat);
+    if (state.mapZoom < 3) {
+      state.mapZoom = 3.4;
+      state.mapCenter = { x, y };
+    }
+  }
+  renderMap();
+  renderCityDetail();
+  document.querySelectorAll(".city-marker").forEach((g) => {
+    g.classList.toggle("is-selected", g.dataset.cityKey === state.selectedCity);
+    g.setAttribute("aria-pressed", String(g.dataset.cityKey === state.selectedCity));
+  });
+}
+
+// 官网链接只在大满贯 / 1000 / 500 赛事上展示；250 及以下（含旧分级）不显示。
+function eventWebsite(event) {
+  const group = groupOf(event.level);
+  if (group !== "slam" && group !== "1000" && group !== "500") return null;
+  const sites = state.eventWebsites || {};
+  return sites[`${event.catalogue}|${state.tour}`] || sites[event.catalogue] || null;
+}
+
+function renderCityDetail() {
+  const box = byId("cityDetail");
+  const key = state.selectedCity;
+  if (!key) {
+    box.innerHTML = '<p class="placeholder">在地图上选择城市，或从同城赛事列表进入。选择后会显示当前筛选下该城市的赛事、级别与冠军。</p>';
+    return;
+  }
+  const city = state.cities.get(key);
+  if (!city) { box.innerHTML = '<p class="placeholder">该城市暂无可展示的赛事。</p>'; return; }
+  const events = [...state.events.values()]
+    .filter((e) => cityKey(e.city, e.country) === key &&
+      mapScopeMatches(e) && mapGroupOn(e.level))
+    .sort((a, b) => (b.year - a.year) || a.name.localeCompare(b.name))
+    .slice(0, 12);
+  if (!events.length) {
+    const hidden = [...state.events.values()].filter((e) => cityKey(e.city, e.country) === key &&
+      mapScopeMatches(e));
+    box.innerHTML = `<h3 class="city-heading">${esc(city.city)}</h3><p class="city-sub">${esc(city.country)}</p>` +
+      (hidden.length
+        ? `<p class="placeholder">这座城市当前只有 ${esc(levelOf(hidden[0].level).label)} 赛事，已被级别开关隐藏。打开「显示 250 及以下」即可查看。</p>`
+        : '<p class="placeholder">当前年份、级别与场地筛选下，这座城市没有可见赛事。</p>');
+    return;
+  }
+  const rows = events.map((e) => {
+    const info = levelOf(e.level);
+    const date = `${e.start.slice(0, 4)}-${e.start.slice(4, 6)}-${e.start.slice(6, 8)}`;
+    const champ = e.champion
+      ? `<p class="city-champion"><b>冠军</b> ${esc(e.champion)}${e.runner_up ? ` · 胜 ${esc(e.runner_up)}` : ""}</p><p class="city-event-meta">${esc(e.final_score || "比分未收录")}</p>`
+      : '<p class="city-empty">未收录决赛记录</p>';
+    const website = eventWebsite(e);
+    const websiteRow = website
+      ? `<p class="city-website"><a href="${esc(website.url)}" target="_blank" rel="noopener noreferrer">官方网站 ↗</a>${website.name ? `<span class="city-website-name">${esc(website.name)}</span>` : ""}</p>`
+      : "";
+    return `<div class="city-event">
+      <div class="city-event-head"><strong>${esc(e.name)}</strong><span class="level-tag" style="background:${info.color}">${esc(info.label)}</span></div>
+      <p class="city-event-meta"><span>${esc(e.year)}</span> · <span>${esc(date)}</span> · <span>${esc(e.surface || "场地未知")}</span> · <span>${fmt(e.matches)} 场</span></p>
+      ${champ}
+      ${websiteRow}
+    </div>`;
+  }).join("");
+  box.innerHTML = `<h3 class="city-heading">${esc(city.city)}</h3><p class="city-sub">${esc(city.country)} · 当前可见 ${events.length} 个赛事</p>${rows}`;
+}
+
+function initMapSearch() {
+  byId("citySearchButton").addEventListener("click", () => {
+    const query = byId("citySearch").value.trim().toLowerCase();
+    const status = byId("citySearchStatus");
+    if (!query) { status.textContent = "请输入城市名"; return; }
+    const found = [...state.cities.values()].filter((c) =>
+      c.city.toLowerCase() === query || `${c.city}, ${c.country}`.toLowerCase().includes(query));
+    if (!found.length) { status.textContent = "未找到已定位城市"; return; }
+    state.mapZoom = Math.max(state.mapZoom, 3.2);
+    state.mapCenter = { ...{ x: project(found[0].lon, found[0].lat)[0], y: project(found[0].lon, found[0].lat)[1] } };
+    status.textContent = `已定位：${found[0].city}`;
+    selectCity(found[0].key, false);
+  });
+  byId("citySearch").addEventListener("keydown", (e) => { if (e.key === "Enter") byId("citySearchButton").click(); });
+}
+
+function initMap() {
+  const svg = byId("worldMap");
+  const zoom = (factor) => {
+    state.mapZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.mapZoom * factor));
+    renderMap();
+  };
+  byId("mapZoomIn").addEventListener("click", () => zoom(1.4));
+  byId("mapZoomOut").addEventListener("click", () => zoom(1 / 1.4));
+  byId("mapReset").addEventListener("click", () => {
+    state.mapZoom = 1.12;
+    state.mapCenter = { x: MAP_W / 2, y: MAP_H / 2 };
+    state.selectedCity = "";
+    renderMap();
+    renderCityDetail();
+  });
+  svg.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button !== 0 || e.target.closest(".city-marker")) return;
+    state.mapDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, center: { ...state.mapCenter }, view: currentView() };
+    svg.setPointerCapture(e.pointerId);
+    svg.classList.add("is-dragging");
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (!state.mapDrag || state.mapDrag.id !== e.pointerId) return;
+    const rect = svg.getBoundingClientRect();
+    const dx = (e.clientX - state.mapDrag.x) * state.mapDrag.view.width / rect.width;
+    const dy = (e.clientY - state.mapDrag.y) * state.mapDrag.view.height / rect.height;
+    state.mapCenter = { x: state.mapDrag.center.x - dx, y: state.mapDrag.center.y - dy };
+    renderMap();
+  });
+  const end = (e) => {
+    if (!state.mapDrag || state.mapDrag.id !== e.pointerId) return;
+    state.mapDrag = null;
+    svg.classList.remove("is-dragging");
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+  byId("showMinor").addEventListener("change", (e) => {
+    if (e.target.checked) state.mapGroups.add("250");
+    else state.mapGroups.delete("250");
+    renderMap();
+    renderStats(filteredMatches(), buildStats(filteredMatches()));
+  });
+  initMapSearch();
+}
+
+/* ------------------------------ 关系网络 ------------------------------ */
+function renderNetwork(matches) {
+  const svg = byId("networkGraph");
+  const stats = buildStats(matches);
+  const query = state.search.trim().toLowerCase();
+  const ranked = [...stats.players.values()].sort((a, b) => b.appearances - a.appearances || a.name.localeCompare(b.name));
+
+  let selected = "";
+  if (state.selectedPlayer && stats.players.has(state.selectedPlayer)) selected = state.selectedPlayer;
+  if (query) {
+    const found = ranked.find((p) => p.name.toLowerCase().includes(query));
+    if (found) { selected = found.id; state.selectedPlayer = found.id; }
+  }
+
+  let visibleIds = new Set();
+  let edges = [];
+  if (selected) {
+    visibleIds.add(selected);
+    const neighbours = [...stats.pairs.values()]
+      .filter((p) => (p.a === selected || p.b === selected) && p.count >= state.edgeThreshold)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 24);
+    for (const pair of neighbours) visibleIds.add(pair.a === selected ? pair.b : pair.a);
+    edges = neighbours;
+    // 补充邻居之间的连线，让网络更有结构
+    const extra = [...stats.pairs.values()]
+      .filter((p) => p.a !== selected && p.b !== selected && p.count >= Math.max(state.edgeThreshold, 2))
+      .filter((p) => visibleIds.has(p.a) && visibleIds.has(p.b))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+    edges = edges.concat(extra);
+    const focusName = state.players.get(selected)?.name || "";
+    const label = byId("networkModeLabel");
+    label.textContent = `${focusName} 的对手网络 · 返回全局`;
+    label.classList.add("is-focus");
+    label.setAttribute("aria-label", `当前正在查看 ${focusName} 的对手网络，点击返回全局视图`);
+  } else {
+    ranked.slice(0, 34).forEach((p) => visibleIds.add(p.id));
+    edges = [...stats.pairs.values()]
+      .filter((p) => visibleIds.has(p.a) && visibleIds.has(p.b) && p.count >= state.edgeThreshold)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 110);
+    const connected = new Set(edges.flatMap((p) => [p.a, p.b]));
+    visibleIds = connected;
+    const label = byId("networkModeLabel");
+    label.textContent = "高频球员网络";
+    label.classList.remove("is-focus");
+    label.setAttribute("aria-label", "当前为全场高频球员网络");
+  }
+
+  const nodes = [...visibleIds].map((id) => stats.players.get(id)).filter(Boolean);
+  byId("networkCount").textContent = `${nodes.length} 位球员 · ${edges.length} 条交手线`;
+  byId("networkEmpty").hidden = nodes.length > 0;
+  if (!nodes.length) {
+    svg.replaceChildren();
+    renderPlayerDetail(stats, "");
+    return;
+  }
+
+  // 椭圆布局半径：rx/ry 由导出函数计算，渲染时用它给标签分配位置
+  const W = 980, H = 500;
+  const { pos: layout, rx, ry, cx, cy } = ellipseLayout(nodes, W, H);
+  const neighbourIds = new Set(edges.filter((p) => p.a === selected || p.b === selected).flatMap((p) => [p.a, p.b]));
+
+  svg.replaceChildren();
+  svg.append(svgEl("ellipse", {
+    class: "network-orbit", cx, cy, rx, ry, "aria-hidden": "true"
+  }));
+  const edgeGroup = svgEl("g");
+  const maxCount = Math.max(...edges.map((p) => p.count), 1);
+  for (const pair of edges) {
+    const a = layout.get(pair.a), b = layout.get(pair.b);
+    if (!a || !b) continue;
+    const line = svgEl("line", {
+      x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1),
+      "stroke-width": String(Math.min(0.8 + Math.sqrt(pair.count) * 0.55, 4.5)),
+      "stroke-opacity": String(0.16 + 0.5 * (pair.count / maxCount))
+    });
+    const g = svgEl("g", { class: "network-edge" });
+    const title = svgEl("title");
+    title.textContent = `${state.players.get(pair.a)?.name} × ${state.players.get(pair.b)?.name}：${pair.count} 场`;
+    g.append(line, title);
+    edgeGroup.append(g);
+  }
+  svg.append(edgeGroup);
+
+  const nodeGroup = svgEl("g");
+  for (const node of nodes) {
+    const pt = layout.get(node.id);
+    const radius = Math.max(2.6, Math.min(3.4 + Math.sqrt(node.appearances) * 0.34, 12));
+    // 该节点在椭圆上的参数角：用来求法线方向，标签朝椭圆外侧摆放
+    const localAngle = Math.atan2((pt.y - cy) / (ry || 1), (pt.x - cx) / (rx || 1));
+    const g = svgEl("g", {
+      class: `network-node${node.id === selected ? " is-selected" : ""}${neighbourIds.has(node.id) && node.id !== selected ? " is-neighbour" : ""}`,
+      tabindex: "0", role: "button", "data-player": node.id,
+      "aria-label": `查看 ${node.name}`
+    });
+    const title = svgEl("title");
+    title.textContent = `${node.name} · ${node.appearances} 场 · ${node.opponents.size} 个对手`;
+    g.append(svgEl("circle", { cx: pt.x, cy: pt.y, r: radius }), title);
+    // 标签沿椭圆法线方向朝外摆放，保证不同角度的节点标签不会叠在别的节点上
+    const nx = Math.cos(localAngle);
+    const ny = Math.sin(localAngle);
+    const labelX = pt.x + nx * (radius + 4);
+    const labelY = pt.y + ny * (radius + 4) + 4;
+    const anchor = nx < -0.25 ? "end" : nx > 0.25 ? "start" : "middle";
+    const label = svgEl("text", { x: labelX, y: labelY, "text-anchor": anchor });
+    label.textContent = node.name.length > 14 ? `${node.name.slice(0, 13)}…` : node.name;
+    g.append(label);
+    const choose = () => {
+      state.selectedPlayer = state.selectedPlayer === node.id ? "" : node.id;
+      renderNetwork(matches);
+    };
+    g.addEventListener("click", choose);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
+    nodeGroup.append(g);
+  }
+  svg.append(nodeGroup);
+  renderPlayerDetail(stats, selected);
+}
+
+// 按出场量排序后等角间隔排布，确保每个节点都落在椭圆轨道上。
+function ellipseLayout(nodes, width, height) {
+  const pos = new Map();
+  if (!nodes.length) return { pos, rx: 0, ry: 0, cx: width / 2, cy: height / 2 };
+  const cx = width / 2;
+  const cy = height / 2;
+  const rx = width * 0.39;
+  const ry = height * 0.37;
+  const ranked = [...nodes].sort((a, b) => b.appearances - a.appearances || a.name.localeCompare(b.name));
+  ranked.forEach((node, index) => {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * index) / ranked.length;
+    pos.set(node.id, {
+      x: cx + Math.cos(angle) * rx,
+      y: cy + Math.sin(angle) * ry
+    });
+  });
+  return { pos, rx, ry, cx, cy };
+}
+
+function renderPlayerDetail(stats, selected) {
+  const box = byId("playerDetail");
+  if (!selected || !stats.players.has(selected)) {
+    box.innerHTML = '<p class="placeholder">点击网络中的球员查看对手、胜率与最近交手。</p>';
+    return;
+  }
+  const player = stats.players.get(selected);
+  const rivals = [...stats.pairs.values()]
+    .filter((p) => p.a === selected || p.b === selected)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6)
+    .map((pair) => {
+      const other = state.players.get(pair.a === selected ? pair.b : pair.a);
+      return `<button type="button" data-rival="${esc(pair.a === selected ? pair.b : pair.a)}"><span>${esc(other?.name || "?")}</span><small>${pair.count} 场 ↗</small></button>`;
+    }).join("");
+  const recent = state.matches
+    .filter((m) => (m.w === selected || m.l === selected) &&
+      (state.year === "all" || m.year === state.year) &&
+      (state.surface === "all" || m.surface === state.surface) &&
+      matchInLevelGroup(m, state.level))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6)
+    .map((m) => {
+      const won = m.w === selected;
+      const other = won ? m.ln : m.wn;
+      return `<li><span>${m.date.slice(0, 4)}-${m.date.slice(4, 6)}</span><span>${won ? "胜" : "负"} ${esc(other)} · ${esc(m.name)}（${esc(m.round)}）</span></li>`;
+    }).join("");
+  const winRate = player.appearances ? Math.round((player.wins / player.appearances) * 100) : 0;
+  const profile = state.profiles.get(selected) || {};
+  const born = profile.born ? `${profile.born.slice(0, 4)} 年生` : "";
+  const hand = profile.hand === "L" ? "左手持拍" : profile.hand === "R" ? "右手持拍" : "";
+  const height = profile.height ? `${profile.height} cm` : "";
+  const bio = [born, hand, height].filter(Boolean).join(" · ");
+  const titleLine = profile.titles !== undefined
+    ? `<p class="player-bio">档案赛事冠军 <b>${fmt(profile.titles)}</b> 个 · 亚军 ${fmt(profile.finals || 0)} 个 <span>（仅统计本站已定位级别的决赛）</span></p>`
+    : "";
+  box.innerHTML = `<h3 class="player-name">${esc(player.name)}</h3>
+    <p class="player-meta">${esc(player.ioc || "国家/地区未知")} · ID ${esc(player.id)}</p>
+    ${bio ? `<p class="player-bio">${esc(bio)}</p>` : ""}
+    ${titleLine}
+    <div class="player-stats">
+      <div><strong>${fmt(player.appearances)}</strong><span>出场</span></div>
+      <div><strong>${fmt(player.opponents.size)}</strong><span>不同对手</span></div>
+      <div><strong>${winRate}%</strong><span>样本胜率</span></div>
+    </div>
+    <p class="rival-list-title">交手最多的对手</p>
+    <div class="rival-list">${rivals || '<span class="placeholder">当前筛选下暂无对手记录。</span>'}</div>
+    <p class="rival-list-title">最近赛果</p>
+    <ul class="recent-list">${recent || "<li><span>—</span><span>当前筛选下暂无赛果</span></li>"}</ul>`;
+  box.querySelectorAll("[data-rival]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.selectedPlayer = button.dataset.rival;
+      renderNetwork(filteredMatches());
+    });
+  });
+}
+
+/* ------------------------------ 图例 / 文案 ------------------------------ */
+function renderLegends() {
+  byId("heroLegend").innerHTML = MAP_GROUPS.slice(0, 3).map((g) =>
+    `<span><i style="background:${g.color}"></i>${g.label}</span>`).join("");
+  byId("mapLegend").innerHTML = MAP_GROUPS.map((g) =>
+    `<span data-group="${g.key}" data-on="${state.mapGroups.has(g.key)}"><i style="background:${g.color}"></i>${g.label}</span>`).join("");
+}
+
+function updateTourLabels() {
+  const tour = state.tour.toUpperCase();
+  const networkTour = byId("networkTourLabel");
+  if (networkTour) networkTour.textContent = `${tour} · 单打交手`;
+  document.querySelectorAll("[data-tour-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.tourChoice === state.tour));
+  });
+  const search = byId("networkSearch");
+  if (search) search.placeholder = state.tour === "wta" ? "搜索球员，如 Swiatek" : "搜索球员，如 Djokovic";
+  const heroMeta = byId("heroMeta");
+  const mf = state.manifest?.tours?.[state.tour];
+  if (heroMeta && mf) {
+    const end = mf.coverage_end;
+    heroMeta.innerHTML = `<span>${tour} 单打</span><i></i><span>${fmt(state.matches.length)} 场有效赛果</span><i></i><span>数据止于 ${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}</span>`;
+  }
+}
+
+function renderMethodCoverage() {
+  const mf = state.manifest?.tours?.[state.tour];
+  const el = byId("methodCoverage");
+  if (!el || !mf) return;
+  const end = mf.coverage_end;
+  el.textContent = `${mf.tour.toUpperCase()} 本地文件覆盖 ${mf.coverage_start.slice(0, 4)}—${end.slice(0, 4)}（最后一场 ${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}），共 ${fmt(mf.matches_by_level ? Object.values(mf.matches_by_level).reduce((a, b) => a + b, 0) : 0)} 场有效赛果。` +
+    (mf.last_year_months_missing?.length ? `其中 ${end.slice(0, 4)} 年 ${mf.last_year_months_missing.length} 个月的赛季记录尚未收录，因此该赛季数字偏低，不应据此判断赛季规模。` : "");
+}
+
+/* ------------------------------ 渲染总控 ------------------------------ */
+function renderAll() {
+  if (state.loading) return;
+  const matches = filteredMatches();
+  const stats = buildStats(matches);
+  renderStats(matches, stats);
+  renderTimeline(matches);
+  renderLevelBars(matches);
+  renderInsight(stats);
+  renderMap();
+  renderCityDetail();
+  renderNetwork(matches);
+  renderMethodCoverage();
+  updateTourLabels();
+}
+
+function bindFilters() {
+  const setSeason = (e) => {
+    state.year = e.target.value;
+    byId("seasonFilter").value = state.year;
+    byId("networkSeasonFilter").value = state.year;
+    renderAll();
+  };
+  byId("seasonFilter").addEventListener("change", setSeason);
+  byId("networkSeasonFilter").addEventListener("change", setSeason);
+  byId("levelFilter").addEventListener("change", (e) => { state.level = e.target.value; renderAll(); });
+  byId("surfaceFilter").addEventListener("change", (e) => { state.surface = e.target.value; renderAll(); });
+  byId("networkSearch").addEventListener("input", (e) => { state.search = e.target.value; renderNetwork(filteredMatches()); });
+  byId("clearSearch").addEventListener("click", () => {
+    byId("networkSearch").value = "";
+    state.search = "";
+    state.selectedPlayer = "";
+    renderNetwork(filteredMatches());
+  });
+  byId("edgeThreshold").addEventListener("input", (e) => {
+    state.edgeThreshold = Number(e.target.value);
+    byId("edgeThresholdValue").textContent = String(state.edgeThreshold);
+    renderNetwork(filteredMatches());
+  });
+  // 进入某球员的对手网络后，标题变成“返回全局”，点它即可退出自我中心视图
+  byId("networkModeLabel").addEventListener("click", () => {
+    if (!state.selectedPlayer && !state.search) return;
+    state.search = "";
+    state.selectedPlayer = "";
+    byId("networkSearch").value = "";
+    renderNetwork(filteredMatches());
+  });
+}
+
+/* ------------------------------ 首页轮播 ------------------------------ */
+function initHero() {
+  const slides = [...document.querySelectorAll("[data-hero-slide]")];
+  const dots = [...document.querySelectorAll("[data-hero-index]")];
+  const pause = byId("heroPause");
+  let index = 0;
+  let timer = null;
+  let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const show = (i) => {
+    index = (i + slides.length) % slides.length;
+    slides.forEach((s, si) => s.classList.toggle("is-active", si === index));
+    dots.forEach((d, di) => di === index ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"));
+  };
+  const start = () => { if (!paused && !timer) timer = setInterval(() => show(index + 1), 6500); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  dots.forEach((d) => d.addEventListener("click", () => show(Number(d.dataset.heroIndex))));
+  pause.setAttribute("aria-pressed", String(paused));
+  pause.textContent = paused ? "继续" : "暂停";
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.textContent = paused ? "继续" : "暂停";
+    if (paused) stop(); else start();
+  });
+  show(0);
+  start();
+}
+
+/* ------------------------------ 启动 ------------------------------ */
+function init() {
+  document.querySelectorAll("[data-tour-choice]").forEach((button) => {
+    button.addEventListener("click", () => window.setSiteTour(button.dataset.tourChoice));
+  });
+  window.siteTourChanged = (tour) => activateTour(tour);
+  renderLegends();
+  bindFilters();
+  initMap();
+  initHero();
+  activateTour(state.tour);
+}
+
+document.addEventListener("DOMContentLoaded", init);

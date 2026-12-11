@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe6">
+  <meta name="description" content="按赛事级别绘制 2000—2026 年 ATP 与 WTA 单打巡回地理与对手网络。">
+  <link rel="icon" type="image/png" href="./tennis-ball-icon.png">
+  <title>球场之上 — 网球地理与关系网络</title>
+  <script>
+    (() => {
+      const pages = ["home", "data", "map", "network"];
+      const titles = {
+        home: "球场之上 — 网球地理与关系网络",
+        data: "数据切片 — 球场之上",
+        map: "世界地图 — 球场之上",
+        network: "关系网络 — 球场之上"
+      };
+      const params = () => new URLSearchParams(window.location.search);
+      const readPage = () => {
+        const page = params().get("page");
+        return pages.includes(page) ? page : "home";
+      };
+      const readTour = () => params().get("tour") === "wta" ? "wta" : "atp";
+      const sync = () => {
+        const root = document.documentElement;
+        const page = readPage();
+        const tour = readTour();
+        root.dataset.page = page;
+        root.dataset.tour = tour;
+        document.title = page === "home" ? titles.home : `${titles[page].split(" — ")[0]} — ${tour.toUpperCase()} · 球场之上`;
+        document.querySelectorAll("[data-page-link]").forEach((link) => {
+          const active = link.dataset.pageLink === page;
+          link.setAttribute("href", `?page=${link.dataset.pageLink}&tour=${tour}`);
+          if (link.closest(".main-nav")) {
+            if (active) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+          }
+        });
+      };
+      root_boot();
+      function root_boot() {
+        document.documentElement.dataset.page = readPage();
+        document.documentElement.dataset.tour = readTour();
+        window.navigateSitePage = (page, addHistory = true) => {
+          if (!pages.includes(page)) return;
+          document.documentElement.dataset.page = page;
+          const tour = document.documentElement.dataset.tour;
+          sync();
+          if (addHistory) history.pushState({ page, tour }, "", `?page=${page}&tour=${tour}`);
+          window.scrollTo(0, 0);
+        };
+        window.setSiteTour = (tour, addHistory = true) => {
+          if (tour !== "atp" && tour !== "wta") return;
+          document.documentElement.dataset.tour = tour;
+          const page = readPage();
+          document.documentElement.dataset.page = page;
+          sync();
+          if (addHistory) history.pushState({ page, tour }, "", `?page=${page}&tour=${tour}`);
+          window.siteTourChanged?.(tour);
+        };
+        document.addEventListener("click", (event) => {
+          const link = event.target.closest("[data-page-link]");
+          if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          window.navigateSitePage(link.dataset.pageLink);
+        });
+        window.addEventListener("popstate", () => {
+          const previous = document.documentElement.dataset.tour;
+          sync();
+          if (previous !== readTour()) window.siteTourChanged?.(readTour());
+          window.sitePageChanged?.(readPage());
+        });
+        document.addEventListener("DOMContentLoaded", sync);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=20251211">
+  <script src="./app.js?v=20251211" defer></script>
+</head>
+<body>
+<div class="page-frame">
+  <header class="site-header">
+    <a class="brand" href="?page=home" data-page-link="home" aria-label="球场之上首页">
+      <span class="brand-ball" aria-hidden="true"><img src="./tennis-ball-icon.png" alt=""></span>
+      <span>球场之上<small>COURT, COLOUR &amp; CONNECTIONS</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="?page=data" data-page-link="data">数据切片 <span>01</span></a>
+      <a href="?page=map" data-page-link="map">世界地图 <span>02</span></a>
+      <a href="?page=network" data-page-link="network">关系网络 <span>03</span></a>
+    </nav>
+    <div class="header-tools">
+      <div class="tour-switch" role="group" aria-label="选择巡回赛">
+        <button type="button" data-tour-choice="atp" aria-pressed="true">ATP</button>
+        <button type="button" data-tour-choice="wta" aria-pressed="false">WTA</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================ 首页 ============================ -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-image is-active" data-hero-slide><img src="./首页背景图/d9920f3238733d21cb5a8fb342d2a4d7.png" alt=""></div>
+        <div class="hero-image" data-hero-slide><img src="./首页背景图/504bcc876d39ccc38f213468832670e7.png" alt=""></div>
+        <div class="hero-image" data-hero-slide><img src="./首页背景图/4d63ddf0080452a260a6a84d816454d4.png" alt=""></div>
+        <div class="hero-image" data-hero-slide><img src="./首页背景图/7cefe69defaeb41f86c45d3f97121dc1.png" alt=""></div>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> 数字人文 · 网球场地的级别与网络 / 2000—2026</p>
+        <h1 id="heroTitle">把巡回赛画在地图上，<br><em>把交手连成网络。</em></h1>
+        <p class="hero-intro">同一份赛果数据，可以回答两个问题：巡回赛在世界地图上的分布如何随赛事级别变化？球员之间又通过怎样的相遇被连接起来？</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="?page=map" data-page-link="map">打开世界地图 <span>↗</span></a>
+          <a class="ghost-link" href="?page=network" data-page-link="network">进入关系网络 <span>↗</span></a>
+        </div>
+        <div class="hero-meta" id="heroMeta"><span>正在读取数据…</span></div>
+      </div>
+      <div class="hero-bottom">
+        <div class="hero-level-legend" id="heroLegend" aria-label="赛事级别配色"></div>
+        <div class="hero-controls" id="heroSlideshow">
+          <div class="hero-dots" role="group" aria-label="选择首页背景图">
+            <button type="button" data-hero-index="0" aria-current="true" aria-label="第 1 张背景图"></button>
+            <button type="button" data-hero-index="1" aria-label="第 2 张背景图"></button>
+            <button type="button" data-hero-index="2" aria-label="第 3 张背景图"></button>
+            <button type="button" data-hero-index="3" aria-label="第 4 张背景图"></button>
+          </div>
+          <button type="button" id="heroPause" aria-pressed="false">暂停</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 数据切片 ============================ -->
+    <section class="page page-data" data-page="data" aria-labelledby="dataTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / THE DATA</p><h2 id="dataTitle">先看数据，<br><em>再看地理与网络。</em></h2></div>
+        <p class="section-note">所有数字由本地赛果 CSV 即时计算。筛选赛季、级别与场地后，地图与关系网络会同步收窄。</p>
+      </div>
+
+      <div class="filters" aria-label="数据筛选">
+        <label><span>赛季</span><select id="seasonFilter"><option value="all">全部赛季</option></select></label>
+        <label><span>赛事级别</span><select id="levelFilter">
+          <option value="map">地图级别（大满贯 / 1000 / 500）</option>
+          <option value="all">全部级别</option>
+          <option value="slam">仅大满贯</option>
+          <option value="1000">仅 1000 赛</option>
+          <option value="500">仅 500 赛</option>
+        </select></label>
+        <label><span>场地</span><select id="surfaceFilter">
+          <option value="all">全部场地</option>
+          <option value="Hard">硬地</option>
+          <option value="Clay">红土</option>
+          <option value="Grass">草地</option>
+          <option value="Carpet">地毯</option>
+        </select></label>
+        <span class="filter-caption" id="filterCaption">正在读取赛果…</span>
+      </div>
+
+      <div class="stat-grid" aria-live="polite">
+        <article class="stat-card stat-primary"><span class="stat-label">有效赛果</span><strong id="statMatches">—</strong><small id="statMatchesNote">已排除 W/O 弃权</small></article>
+        <article class="stat-card"><span class="stat-label">出场球员</span><strong id="statPlayers">—</strong><small>按球员 ID 去重</small></article>
+        <article class="stat-card"><span class="stat-label">已定位赛事</span><strong id="statEvents">—</strong><small>可在地图上着色的赛事</small></article>
+        <article class="stat-card"><span class="stat-label">交手 3 场及以上</span><strong id="statRivalries">—</strong><small>当前筛选下的组合</small></article>
+      </div>
+
+      <div class="data-grid">
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">01.1 / MATCH VOLUME</p><h3>逐年赛果量</h3></div><span class="chart-unit">场 / 年</span></div>
+          <p class="chart-description">柱高为有效赛果数，按当前级别与场地筛选。点击柱形可跳到该赛季，并在地图中查看。</p>
+          <div class="timeline-wrap"><svg id="seasonChart" viewBox="0 0 1200 260" role="img" aria-label="逐年赛果量柱状图"></svg></div>
+          <p class="chart-warning" id="dataGapNotice" hidden></p>
+        </article>
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">01.2 / LEVEL SHARE</p><h3>赛事层级的赛果流向</h3></div><span class="chart-unit">场 / 级别</span></div>
+          <p class="chart-description">把当前筛选范围内的赛果按级别拆开：250 及以下与挑战赛不进入地图，但会出现在这里的统计中。</p>
+          <div id="levelBars" class="level-bars"></div>
+        </article>
+        <aside class="insight-card">
+          <span class="insight-index">FIELD NOTE / 01</span>
+          <div class="insight-mark">↗</div>
+          <h3 id="insightTitle">级别是地图的颜色来源</h3>
+          <p id="insightText">世界地图按赛事级别着色：大满贯黄色、1000 赛蓝色、500 赛绿色；250 及以下不参与地图展示。级别来自数据字段与人工核对的赛事目录。</p>
+          <span class="insight-foot">方法先于结论</span>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ 世界地图 ============================ -->
+    <section class="page page-map" data-page="map" aria-labelledby="mapTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / TOURNAMENT ATLAS</p><h2 id="mapTitle">按级别着色，<br><em>看见巡回赛的地理重心。</em></h2></div>
+        <p class="section-note">大满贯为黄色、1000 赛为蓝色、500 赛为绿色。点选城市查看赛事卡；「显示 250 及以下」可对比次级赛事的地理分布。</p>
+      </div>
+
+      <div class="map-toolbar">
+        <div class="level-legend" id="mapLegend" aria-label="赛事级别图例"></div>
+        <div class="map-toolbar-right">
+          <label class="switch"><input type="checkbox" id="showMinor"><span>显示 250 及以下</span></label>
+        </div>
+      </div>
+
+      <div class="map-summary">
+        <span id="mapStatus" aria-live="polite">正在载入地图…</span>
+        <div class="map-zoom-controls">
+          <button id="mapZoomOut" type="button" aria-label="缩小">−</button>
+          <button id="mapZoomIn" type="button" aria-label="放大">+</button>
+          <button id="mapReset" type="button">重置视图</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="world-map-panel">
+          <div class="world-map-wrap"><svg id="worldMap" viewBox="0 0 1000 500" role="group" aria-label="巡回赛世界地图"></svg></div>
+          <div class="map-caption-row">
+            <p class="map-caption">等距圆柱投影；圆点位置为城市中心，并非球场。点的大小表示当前筛选下单站赛事的场次数。</p>
+            <div class="city-search">
+              <input id="citySearch" type="search" list="cityOptions" placeholder="搜索城市，如 London" autocomplete="off" aria-label="搜索赛事城市">
+              <datalist id="cityOptions"></datalist>
+              <button id="citySearchButton" type="button">定位</button>
+              <span id="citySearchStatus" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="city-panel" aria-live="polite">
+          <p class="eyebrow">CITY / EVENT FILE</p>
+          <div id="cityDetail"><p class="placeholder">在地图上选择城市，或从同城赛事列表进入。</p></div>
+        </aside>
+      </div>
+
+      <div class="map-secondary">
+        <section class="unlocated-panel">
+          <div class="panel-heading"><div><p class="eyebrow">NOT ON THE MAP</p><h3>未定位的赛事</h3></div><span class="chart-unit" id="unlocatedCount">—</span></div>
+          <p class="chart-description">这些赛事在当前年份与级别筛选内，但目录中没有可信的城市坐标，因此不在地图上落点。可以在这里展开看它们是什么。</p>
+          <div id="unlocatedList" class="unlocated-list"></div>
+        </section>
+        <aside class="insight-card insight-map">
+          <span class="insight-index">FIELD NOTE / 02</span>
+          <div class="insight-mark">◍</div>
+          <h3>同城不同级别</h3>
+          <p>北京、迪拜、多哈、东京等城市同时举办 ATP 与 WTA 赛事，且级别不同。地图按「城市 + 级别」分层绘制，胶囊形标记表示同城叠加。</p>
+          <span class="insight-foot">同一坐标，不一定是同一场比赛</span>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================ 关系网络 ============================ -->
+    <section class="page page-network" data-page="network" aria-labelledby="networkTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / OPPONENT NETWORK</p><h2 id="networkTitle">交手记录，<br><em>就是一张网络。</em></h2></div>
+        <p class="section-note">节点是球员，边是交手次数。搜索球员可查看其自我中心网络；不搜索时展示当前筛选范围内出场最多的球员之间的连线。</p>
+      </div>
+
+      <div class="network-toolbar">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="networkSearch" type="search" placeholder="搜索球员姓名" autocomplete="off"><button id="clearSearch" type="button" aria-label="清空搜索">×</button></label>
+        <label class="network-season-filter"><span>赛季</span><select id="networkSeasonFilter"><option value="all">全部赛季</option></select></label>
+        <span class="network-count" id="networkCount">—</span>
+      </div>
+
+      <div class="network-layout">
+        <div class="network-panel">
+          <div class="network-panel-top"><span id="networkTourLabel">ATP · 单打交手</span><button type="button" id="networkModeLabel" class="network-mode-toggle">高频球员网络</button></div>
+          <div class="network-canvas"><svg id="networkGraph" viewBox="0 0 980 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="球员交手关系网络"></svg></div>
+          <div id="networkEmpty" class="network-empty" hidden>当前筛选下没有可显示的球员关系，试试换个赛季或放宽级别。</div>
+          <div class="network-panel-bottom">
+            <label class="range"><span>连线阈值 <b id="edgeThresholdValue">2</b> 场</span><input id="edgeThreshold" type="range" min="1" max="10" value="2"></label>
+            <span id="networkEdgeNote">只显示交手次数达到阈值的连线</span>
+          </div>
+        </div>
+        <aside class="player-panel" aria-live="polite">
+          <p class="eyebrow">PLAYER / PROFILE</p>
+          <div id="playerDetail"><p class="placeholder">点击网络中的球员查看对手、胜率与最近交手。</p></div>
+        </aside>
+      </div>
+      <p class="network-footnote">节点沿椭圆轨道等角排布，便于比较交手连线；布局并非时间线或物理空间，未显示的球员不代表没有交手。边权重来自赛果计数，不代表友谊、实力或重要性。</p>
+    </section>
+
+    <section class="page page-method" data-page="method" aria-labelledby="methodTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">04 / METHOD &amp; LIMITS</p><h2 id="methodTitle">数据有边界，<br><em>解释也要有边界。</em></h2></div>
+        <p class="section-note">数字人文不只是把资料画出来，也包括说明资料如何被整理、哪些问题可以回答，以及哪些推论不能从表格中直接得出。</p>
+      </div>
+      <div class="method-grid">
+        <article class="method-card"><span>01 / SOURCE</span><h3>数据来源</h3><p>赛果与球员表来自 Jeff Sackmann / Tennis Abstract 的 ATP 与 WTA 年度文件（2000—2026），经 Aneeshers/tennis-sackmann-archive 归档。共 27 个年度文件逐行合并去重，排除 W/O 弃权。数据许可为 CC BY-NC-SA 4.0，本站仅作课程非商业使用。</p></article>
+        <article class="method-card"><span>02 / LEVEL</span><h3>赛事如何分级</h3><p>级别优先取数据字段（G 大满贯、M/PM 1000 赛、A/P 500 与 250 赛、F 总决赛、D 团体赛），每年用人工核对的赛事目录修正历史级别（如汉堡曾在 2000—2008 年为 1000 赛）。WTA 2000—2008 年的 T1—T5 旧分级不强行折算为今天的级别，标为「旧分级」并默认不进入地图。总决赛与团体赛在数据中没有可定位的举办城市（团体赛均为主客场制），因此不参与地图着色；它们仍计入上一页的统计与关系网络。</p></article>
+        <article class="method-card"><span>03 / GEO</span><h3>城市如何定位</h3><p>坐标取自赛事举办城市中心，而非球场。目录为人工核对的名称、别名与起止年份，凡是不在目录中的赛事一律不落点，并列在「未定位的赛事」中，而不是猜测坐标。</p></article>
+        <article class="method-card"><span>04 / NET</span><h3>关系如何生成</h3><p>球员 ID 为节点，同一场比赛的胜者与负者之间建立无向边，重复交手聚合为加权边；节点大小按出场场次开方缩放，节点按出场量排序后等角排布在椭圆轨道上。关系描述的是赛场上的共同比赛记录，不是友谊、训练或影响关系。</p></article>
+        <article class="method-card"><span>05 / COVERAGE</span><h3>数据完整度</h3><p id="methodCoverage">正在读取数据完整度…</p></article>
+        <article class="method-card"><span>06 / LIMITS</span><h3>解释的边界</h3><p>样本受赛事覆盖、缺失资料与筛选范围影响；同一年中不同赛事的记录完整度并不一致。关联强弱不等于因果、实力或重要性。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <a class="brand footer-brand" href="?page=home" data-page-link="home"><span class="brand-ball" aria-hidden="true"><img src="./tennis-ball-icon.png" alt=""></span><span>球场之上<small>COURT, COLOUR &amp; CONNECTIONS</small></span></a>
+      <span>数字人文导论 · 课程项目</span>
+      <a href="?page=home" data-page-link="home">回到顶部 ↑</a>
+    </div>
+    <div class="footer-source">
+      <small>数据：Jeff Sackmann / Tennis Abstract 单打赛果（2000—2026），经 <a href="https://github.com/Aneeshers/tennis-sackmann-archive" target="_blank" rel="noreferrer">Aneeshers/tennis-sackmann-archive</a> 归档整理；<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>。2026 年数据止于 05-25（上游截止点）。</small>
+      <small>地图底图与城市坐标：<a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/" target="_blank" rel="noreferrer">Natural Earth 1:110m 国家边界</a>、<a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/" target="_blank" rel="noreferrer">1:10m 城市地名</a>（公共领域）；未覆盖的固定举办城市按目录补充，轮换或无法确认的赛事不定位。</small>
+      <small id="dataStatus">正在读取数据…</small>
+    </div>
+  </footer>
+  <noscript>本网站需要启用 JavaScript 才能读取赛果数据。</noscript>
+</div>
+</body>
+</html>
