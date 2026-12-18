@@ -1,4 +1,4 @@
-# 球场之上 · 网球地理与关系网络
+﻿# 球场之上 · 网球地理与关系网络
 
 数字人文导论课程项目。用 Jeff Sackmann / Tennis Abstract 的 ATP 与 WTA 单打赛果（2000—2026），做两件事：
 
@@ -7,7 +7,45 @@
 
 排版与图形约定：全站使用**仿宋**字体；关系网络节点等角分布在椭圆轨道上，大小对应出场量、连线为直线；世界地图的城市标记按场次取较小的半径，避免遮挡底图。
 
-首页轮播沿用原有的四张背景图。页面共三个主导航入口（数据切片 / 世界地图 / 关系网络），方法说明并入「数据切片」页底部。
+首页轮播沿用原有的四张背景图。导航共六个入口：数据切片 / 世界地图 / 关系网络，以及个性化平台的 **我的档案** / **每日答题** / **积分商店**；方法说明并入「数据切片」页底部。
+
+## 个性化平台（Personalized Tennis Platform）
+
+在原有分析、地图、关系网络之上增加了个人收藏、每日挑战、积分商店与成就系统。**全部个人数据保存在浏览器 LocalStorage**，不需要后端或注册。
+
+| 功能 | 入口 | 说明 |
+|---|---|---|
+| 收藏 | 关系网络节点 ☆ / 球员档案 / 最近赛果 / 城市面板赛事卡 / 赛事系列 / 未定位赛事 | 点击收藏只保存对应对象的唯一 ID（球员 ID、比赛键 `tid\|date\|round\|w\|l`、赛事目录 ID、赛事系列 `tour:tag`），不重复存储赛果本体 |
+| 我的档案 | `?page=mytennis` | 本机积分余额、收藏与卡片统计、最近收藏、球员 / 比赛 / 巡回赛收藏分类、我的卡片、成就徽章与积分流水；数据存于 LocalStorage |
+| 每日答题 | `?page=quiz` | 每天五题，按日期固定且刷新不变；候选题来自本地赛果、球员档案、赛事目录及少量人工编写的常识题；答对过的题不会再次出现，错题可重做；答对 +20、看提示后答对 +15、完成奖励 +20、每日上限 120、答错不扣分 |
+| 积分商店 | `?page=store` | 158 位年终前十名单球员与 2 位补充球员，以及四大满贯赛事卡；全部 20 积分，可按卡片状态与球员卡 / 赛事卡筛选；兑换后自动进入我的卡片 |
+| 成就 | 自动解锁 | First Serve（完成一次 Quiz）、Perfect Game（一天答对五题）、Tennis Scholar（累计答对 50 题）、Collector（收藏 10 位球员）、Explorer（探索 10 个赛事城市）、Rivalry Hunter（查看 10 组交手关系） |
+
+技术要点：
+
+- `tennis-platform.js` 负责 LocalStorage 数据模型、题目生成、计分、兑换与渲染；`app.js` 只暴露少量钩子（收藏判断、探索计数、详情跳转）。
+- 存储键 `courtAndConnections.v1`，结构：`profile`（昵称）、`favs`（players / matches / events / tournaments）、`quiz`（按日期保存答题进度）、`progress`、`points`（balance + ledger）、`cards`、`achievements`、`explore`（城市、交手对）、`meta`。
+- 每日题目由 `data/collectibles.json` 固定题与本地赛事、赛果、球员档案生成的候选题组成；按日期确定抽题顺序，并跳过该用户历史答对的题。题目正确答案源自本地字段或固定题解释，不调用生成式 AI 产生赛果。
+- Quiz 抽题使用日期哈希种子的伪随机数，因此不依赖网络或后端；如果目录数据尚未载入，页面会提示稍候并按数据就绪后自动刷新。
+
+### 自行填充卡片与题目
+
+`data/collectibles.json` 是**可直接编辑**的卡片目录与固定题库（`cards` / `quiz` 两个数组），改完刷新页面即生效，不需要改代码：
+
+- 球员卡字段：`id`（唯一，建议 `pc-` 前缀）、`kind: "player"`、`name`、`nationality`（或 `ioc`）、`tour`、`born`、`hand`（`R`/`L`）、`titles`、`finals`、`achievement`（代表性成就）、`rarity`（`common` / `rare` / `epic` / `legendary`）、`number`（卡片编号）、`image`（图片路径，留空则用姓名首字母头像）、`color`（卡面主色）。
+- 赛事卡字段：`id`、`kind: "tournament"`、`tournament`（赛事名）、`name`（中文名）、`city`、`country`、`surface`（`Hard`/`Clay`/`Grass`/`Carpet`）、`founded`、`venue`、`weeks`、`info`、`rarity`、`number`、`image`、`color`。
+- 固定题字段：`id`、`type`、`question`、`options`（数组）、`answer`（正确选项下标）、`explain`、可选 `date: "YYYY-MM-DD"` 表示只在当天出现。
+- **图片与赛事标识请使用已获授权的素材**：球员照片、赛事 logo 可能受版权保护；目录默认只内置首字母头像与配色，未包含任何受版权保护的图片。卡面文字为原创说明（球员成就数据来自 Sackmann 档案）。
+- `price` 字段可选；缺省时按 `rarity` 的固定价，赛事卡按 Epic 500 计。
+
+### 球员照片（`images/players/`）
+
+`排名/unique_players.csv` 列出的 158 名球员，加 Greg Rusedski 与 Björn Borg 两名补充球员，共 160 张照片，存于 `images/players/<slug>.jpg`。来源记录在 `images/players/manifest.json`（Getty 资产 ID、alt 描述、搜索页 URL、下载时间）。
+
+- 重新抓取/增量抓取：`python scripts/fetch_getty_photos.py`（`--force` 全部重抓，`--limit N` 试跑；默认读 `排名/unique_players.csv`，`--xlsx` 改为读 `atp排名.xlsx` 的 Sheet1/Sheet2，`--csv` 可指定其它名单；脚本在可访问的 Getty 地区域名上搜索，避开主站 Cloudflare 限制）。
+- 选图规则：优先球场上的单人比赛照（alt 含 match / round / serve / returns 等关键词），对红毯、颁奖礼、发布会、杂志拍摄、出席活动、看台旁观、合影类描述大幅降分；alt 以别的球员开头（描述主角不是该球员）也会降分。文件名与 manifest 的 `alt` 可用来人工核对。
+- 使用方式：卡片里把 `image` 填为 `./images/players/<slug>.jpg`；关系网络的球员档案也会自动显示对应照片（按姓名匹配 manifest）。
+- **版权**：Getty Images 图片受版权保护，现有下载仅用于课程项目示意图，请勿公开传播或商用；若要公开发布，请替换为自由授权图片（如 Wikimedia Commons 的 CC 授权照片）或从 Getty 获取正式授权。
 
 ## 运行
 
@@ -21,11 +59,14 @@ python -m http.server 8010
 ## 目录
 
 ```
-index.html            页面骨架（三个主页面 + 首页 + 方法说明）
-styles.css            样式与级别配色
-app.js                数据解析、地图、网络、筛选逻辑
+index.html            页面骨架（三个主页面 + 首页 + 方法说明 + My Tennis / Quiz / Store）
+styles.css            样式与级别配色（含平台组件）
+app.js                数据解析、地图、网络、筛选逻辑（含平台钩子）
+tennis-platform.js    个性化平台：收藏 / 每日 Quiz / 商店 / 成就 / LocalStorage 数据模型
+images/players/        排名/unique_players.csv 158 名球员的 Getty 缩略图 + manifest.json
 首页背景图/            首页轮播图片
 data/
+  collectibles.json   卡片目录 + 每日 Quiz 固定题（可直接编辑）
   matches_atp.csv     精简赛后表（前端解析）
   matches_wta.csv
   catalogue_atp.json  赛事目录 + 城市聚合（地图与城市面板的数据源）
@@ -78,8 +119,19 @@ python scripts/build_events.py        # 只有改了赛事目录时才需要
 node scripts/selfcheck.js
 ```
 
-在 Node 里用最小 DOM 桩真实执行 `app.js` 的渲染路径，覆盖数据解析、统计、时间线、地图落点、网络图、椭圆节点布局、城市面板、球员档案与 WTA 切换。
-（本机无法把 Chrome/Edge 的无头模式外连，因此没有做真实浏览器截图；`app.js` 已通过 `node --check` 语法检查。）
+在 Node 里用最小 DOM 桩真实执行 `app.js` 与 `tennis-platform.js` 的渲染路径，覆盖数据解析、统计、时间线、地图落点、网络图、椭圆节点布局、城市面板、球员档案、WTA 切换，以及个性化平台的收藏、取消收藏、收藏按钮渲染、探索计数、每日 Quiz 固定题目与计分、每日上限、每日限制、成就、商店兑换、导出导入与页面渲染。
+
+可选的浏览器端到端自检（需要本机有 Edge / Chrome 并以远程调试端口启动）：
+
+```powershell
+# 终端 A：启动无头浏览器（端口 9226）
+msedge --headless=new --disable-gpu --no-first-run --remote-debugging-port=9226 --user-data-dir=%TEMP%\pt-edge about:blank
+# 终端 B：确认站点在 http://localhost:8010 运行后
+$env:CDP_PORT='9226'; node scripts/browsercheck.js
+node scripts/cdp-shot.js "http://localhost:8010/index.html?page=mytennis" 390 844 shots\mytennis-mobile.png
+```
+
+`scripts/browsercheck.js` 通过 Chrome DevTools Protocol 驱动真实浏览器点击收藏、答题、兑换并刷新验证 LocalStorage 持久化；`scripts/cdp-eval.js` / `cdp-shot.js` 是调试辅助工具（执行表达式、移动端溢出检查与截图）。
 
 ## 级别判定规则
 

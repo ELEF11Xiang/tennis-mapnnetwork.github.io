@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -9,12 +9,15 @@
   <title>球场之上 — 网球地理与关系网络</title>
   <script>
     (() => {
-      const pages = ["home", "data", "map", "network"];
+      const pages = ["home", "data", "map", "network", "mytennis", "quiz", "store"];
       const titles = {
         home: "球场之上 — 网球地理与关系网络",
         data: "数据切片 — 球场之上",
         map: "世界地图 — 球场之上",
-        network: "关系网络 — 球场之上"
+        network: "关系网络 — 球场之上",
+        mytennis: "我的档案 — 球场之上",
+        quiz: "每日答题 — 球场之上",
+        store: "积分商店 — 球场之上"
       };
       const params = () => new URLSearchParams(window.location.search);
       const readPage = () => {
@@ -44,19 +47,21 @@
         document.documentElement.dataset.tour = readTour();
         window.navigateSitePage = (page, addHistory = true) => {
           if (!pages.includes(page)) return;
-          document.documentElement.dataset.page = page;
           const tour = document.documentElement.dataset.tour;
-          sync();
+          // 先更新 URL 再 sync()，否则 sync() 的 readPage() 会把页面读回旧值
           if (addHistory) history.pushState({ page, tour }, "", `?page=${page}&tour=${tour}`);
+          document.documentElement.dataset.page = page;
+          sync();
           window.scrollTo(0, 0);
+          window.Platform?.onPageChange?.(page);
         };
         window.setSiteTour = (tour, addHistory = true) => {
           if (tour !== "atp" && tour !== "wta") return;
-          document.documentElement.dataset.tour = tour;
           const page = readPage();
+          if (addHistory) history.pushState({ page, tour }, "", `?page=${page}&tour=${tour}`);
+          document.documentElement.dataset.tour = tour;
           document.documentElement.dataset.page = page;
           sync();
-          if (addHistory) history.pushState({ page, tour }, "", `?page=${page}&tour=${tour}`);
           window.siteTourChanged?.(tour);
         };
         document.addEventListener("click", (event) => {
@@ -70,13 +75,18 @@
           sync();
           if (previous !== readTour()) window.siteTourChanged?.(readTour());
           window.sitePageChanged?.(readPage());
+          window.Platform?.onPageChange?.(readPage());
         });
-        document.addEventListener("DOMContentLoaded", sync);
+        document.addEventListener("DOMContentLoaded", () => {
+          sync();
+          window.Platform?.onPageChange?.(readPage());
+        });
       }
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20251211">
-  <script src="./app.js?v=20251211" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20251217">
+  <script src="./tennis-platform.js?v=20251217" defer></script>
+  <script src="./app.js?v=20261218-favorites-map" defer></script>
 </head>
 <body>
 <div class="page-frame">
@@ -89,8 +99,15 @@
       <a href="?page=data" data-page-link="data">数据切片 <span>01</span></a>
       <a href="?page=map" data-page-link="map">世界地图 <span>02</span></a>
       <a href="?page=network" data-page-link="network">关系网络 <span>03</span></a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a href="?page=mytennis" data-page-link="mytennis" class="nav-platform">我的档案 <span>04</span></a>
+      <a href="?page=quiz" data-page-link="quiz" class="nav-platform">每日答题 <span>05</span></a>
+      <a href="?page=store" data-page-link="store" class="nav-platform">积分商店 <span>06</span></a>
     </nav>
     <div class="header-tools">
+      <a class="points-badge" href="?page=mytennis" data-page-link="mytennis" aria-label="我的积分余额">
+        <i aria-hidden="true">⬤</i><b id="ptBalance">0</b><small>POINTS</small>
+      </a>
       <div class="tour-switch" role="group" aria-label="选择巡回赛">
         <button type="button" data-tour-choice="atp" aria-pressed="true">ATP</button>
         <button type="button" data-tour-choice="wta" aria-pressed="false">WTA</button>
@@ -116,6 +133,11 @@
           <a class="ghost-link" href="?page=network" data-page-link="network">进入关系网络 <span>↗</span></a>
         </div>
         <div class="hero-meta" id="heroMeta"><span>正在读取数据…</span></div>
+        <div class="hero-platform-links" aria-label="个性化平台入口">
+          <a href="?page=mytennis" data-page-link="mytennis"><b>我的档案</b><small>个人收藏与积分</small></a>
+          <a href="?page=quiz" data-page-link="quiz"><b>每日答题</b><small>每日五题 · 赢积分</small></a>
+          <a href="?page=store" data-page-link="store"><b>积分商店</b><small>积分兑换收藏卡</small></a>
+        </div>
       </div>
       <div class="hero-bottom">
         <div class="hero-level-legend" id="heroLegend" aria-label="赛事级别配色"></div>
@@ -184,6 +206,7 @@
           <span class="insight-foot">方法先于结论</span>
         </aside>
       </div>
+
     </section>
 
     <!-- ============================ 世界地图 ============================ -->
@@ -197,6 +220,7 @@
         <div class="level-legend" id="mapLegend" aria-label="赛事级别图例"></div>
         <div class="map-toolbar-right">
           <label class="switch"><input type="checkbox" id="showMinor"><span>显示 250 及以下</span></label>
+          <label class="switch"><input type="checkbox" id="showFavoritesOnly"><span>只显示我收藏的比赛</span></label>
         </div>
       </div>
 
@@ -282,15 +306,82 @@
         <p class="section-note">数字人文不只是把资料画出来，也包括说明资料如何被整理、哪些问题可以回答，以及哪些推论不能从表格中直接得出。</p>
       </div>
       <div class="method-grid">
-        <article class="method-card"><span>01 / SOURCE</span><h3>数据来源</h3><p>赛果与球员表来自 Jeff Sackmann / Tennis Abstract 的 ATP 与 WTA 年度文件（2000—2026），经 Aneeshers/tennis-sackmann-archive 归档。共 27 个年度文件逐行合并去重，排除 W/O 弃权。数据许可为 CC BY-NC-SA 4.0，本站仅作课程非商业使用。</p></article>
+        <article class="method-card"><span>01 / SOURCE</span><h3>数据来源与处理</h3><p>ATP / WTA 单打赛果与球员档案源自 Jeff Sackmann / Tennis Abstract 数据，经 Aneeshers/tennis-sackmann-archive 归档。本站将 2000—2026 年度文件合并去重，排除 W/O 弃权；保留源数据中的退赛赛果。比赛统计是本站本地文件的处理结果，不是实时官方数据。源数据采用 CC BY-NC-SA 4.0；Getty 球员照片另有版权限制，仅用于课程演示，公开传播或商用须取得授权或更换素材。</p></article>
         <article class="method-card"><span>02 / LEVEL</span><h3>赛事如何分级</h3><p>级别优先取数据字段（G 大满贯、M/PM 1000 赛、A/P 500 与 250 赛、F 总决赛、D 团体赛），每年用人工核对的赛事目录修正历史级别（如汉堡曾在 2000—2008 年为 1000 赛）。WTA 2000—2008 年的 T1—T5 旧分级不强行折算为今天的级别，标为「旧分级」并默认不进入地图。总决赛与团体赛在数据中没有可定位的举办城市（团体赛均为主客场制），因此不参与地图着色；它们仍计入上一页的统计与关系网络。</p></article>
         <article class="method-card"><span>03 / GEO</span><h3>城市如何定位</h3><p>坐标取自赛事举办城市中心，而非球场。目录为人工核对的名称、别名与起止年份，凡是不在目录中的赛事一律不落点，并列在「未定位的赛事」中，而不是猜测坐标。</p></article>
-        <article class="method-card"><span>04 / NET</span><h3>关系如何生成</h3><p>球员 ID 为节点，同一场比赛的胜者与负者之间建立无向边，重复交手聚合为加权边；节点大小按出场场次开方缩放，节点按出场量排序后等角排布在椭圆轨道上。关系描述的是赛场上的共同比赛记录，不是友谊、训练或影响关系。</p></article>
-        <article class="method-card"><span>05 / COVERAGE</span><h3>数据完整度</h3><p id="methodCoverage">正在读取数据完整度…</p></article>
-        <article class="method-card"><span>06 / LIMITS</span><h3>解释的边界</h3><p>样本受赛事覆盖、缺失资料与筛选范围影响；同一年中不同赛事的记录完整度并不一致。关联强弱不等于因果、实力或重要性。</p></article>
+        <article class="method-card"><span>04 / NET</span><h3>关系如何生成</h3><p>球员 ID 为节点，同一场比赛的胜者与负者之间建立无向边，重复交手聚合为加权边。高频视图只显示当前筛选下出场较多球员之间达到连线阈值的关系；搜索球员时显示其个人交手网络。节点布局是便于阅读的椭圆排布，不代表地理位置或时间顺序。</p></article>
+        <article class="method-card"><span>05 / QUIZ</span><h3>题目从哪里来</h3><p>每日题目由本地球员档案、赛事目录、赛果记录及少量人工编写的网球常识题组成。自动题的正确答案取自这些本地数据；题目和选项顺序按日期固定。数据缺项时可能减少可用候选题，解释应与本地字段一起理解。</p></article>
+        <article class="method-card"><span>06 / COVERAGE</span><h3>数据完整度</h3><p id="methodCoverage">正在读取数据完整度…</p></article>
+        <article class="method-card"><span>07 / LIMITS</span><h3>解释的边界</h3><p>样本受赛事覆盖、缺失资料与筛选范围影响；年度文件可能不完整，赛事目录与坐标也有人工补充。地图上的城市级定位不等于球场坐标。关系强弱不等于因果、实力、友谊或重要性；可视化只反映本站覆盖的数据。</p></article>
       </div>
     </section>
+
+    <!-- ============================ My Tennis ============================ -->
+    <section class="page page-mytennis" data-page="mytennis" aria-labelledby="myTennisTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">04 / 我的档案</p><h2 id="myTennisTitle">我的收藏，<br><em>我的网球档案。</em></h2></div>
+        <p class="section-note">这里集中查看积分余额、收藏的球员 / 比赛 / 巡回赛、已兑换的卡片与成就徽章。个人数据保存在当前浏览器中。</p>
+      </div>
+
+      <div class="profile-card" id="profileCard" aria-live="polite"></div>
+
+      <div class="mytennis-tools">
+        <div class="data-tools" role="group" aria-label="个人数据备份">
+          <button type="button" id="resetData" class="danger-btn">清空数据</button>
+        </div>
+      </div>
+
+      <div class="recent-favorites" id="recentFavorites"></div>
+
+      <section class="favorites-section" aria-labelledby="favTitle">
+        <div class="panel-heading"><div><p class="eyebrow">COLLECTIONS</p><h3 id="favTitle">我的收藏</h3></div></div>
+        <div class="fav-toolbar">
+          <div class="fav-tabs" role="tablist" aria-label="收藏分类">
+            <button type="button" role="tab" data-pt-tab="players" class="is-active" aria-selected="true">My Players</button>
+            <button type="button" role="tab" data-pt-tab="matches" aria-selected="false">My Matches</button>
+            <button type="button" role="tab" data-pt-tab="tournaments" aria-selected="false">My Tournaments</button>
+          </div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="favSearch" type="search" placeholder="搜索收藏内容" autocomplete="off"></label>
+        </div>
+        <div id="favList" class="fav-list"></div>
+      </section>
+
+      <section class="favorites-section" aria-labelledby="myCardsTitle">
+        <div class="panel-heading"><div><p class="eyebrow">MY CARDS</p><h3 id="myCardsTitle">我的卡片</h3></div><a class="mini-btn" href="?page=store" data-page-link="store">去积分商店兑换 ↗</a></div>
+        <div id="myCards"></div>
+      </section>
+
+      <section class="favorites-section" aria-labelledby="achTitle">
+        <div class="panel-heading"><div><p class="eyebrow">ACHIEVEMENTS</p><h3 id="achTitle">成就徽章</h3></div></div>
+        <div id="achievementList" class="ach-grid"></div>
+      </section>
+
+      <section class="favorites-section" aria-labelledby="ledgerTitle">
+        <div class="panel-heading"><div><p class="eyebrow">POINTS LEDGER</p><h3 id="ledgerTitle">积分流水</h3></div></div>
+        <div id="pointLedger" class="ledger-wrap"></div>
+      </section>
+    </section>
+
+    <!-- ============================ Daily Quiz ============================ -->
+    <section class="page page-quiz" data-page="quiz" aria-labelledby="quizTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">05 / 每日答题</p><h2 id="quizTitle">每日五题，<br><em>答对赚积分。</em></h2></div>
+        <p class="section-note">每天开放五道固定题，覆盖球员 / 比赛 / 赛事 / 网球历史 / 数据分析。答对得 20 分；查看提示后答对得 15 分。完成五题额外 +20 分，答错不扣分。</p>
+      </div>
+      <div id="quizRoot"></div>
+    </section>
+
+    <!-- ============================ Tennis Store ============================ -->
+    <section class="page page-store" data-page="store" aria-labelledby="storeTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">06 / 积分商店</p><h2 id="storeTitle">用积分，<br><em>兑换收藏卡。</em></h2></div>
+        <p class="section-note">年终前十名单与补充球员的集换卡、四大满贯赛事卡均可浏览兑换。积分来自每日答题，兑换成功后卡片自动加入「我的档案」中的「我的卡片」。</p>
+      </div>
+      <div id="storeRoot"></div>
+    </section>
   </main>
+
+  <div class="platform-toast" id="platformToast" role="status" aria-live="polite" hidden></div>
 
   <footer class="site-footer">
     <div class="footer-top">

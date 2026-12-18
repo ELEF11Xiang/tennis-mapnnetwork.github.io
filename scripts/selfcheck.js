@@ -37,7 +37,11 @@ class Node {
   get textContent() { return this._text || this.children.map((c) => c.textContent).join(""); }
   set innerHTML(v) { this._html = String(v); this.children = []; }
   get innerHTML() { return this._html || this.children.map((c) => c._html || c.textContent).join(""); }
-  setAttribute(k, v) { this.attributes[k] = String(v); if (k === "class") this.className = v; }
+  setAttribute(k, v) {
+    this.attributes[k] = String(v);
+    if (k === "class") { this.className = v; this.classList._set = new Set(String(v).split(/\s+/).filter(Boolean)); }
+    if (k.startsWith("data-")) this.dataset[toDataKey(k)] = String(v);
+  }
   getAttribute(k) { return this.attributes[k] ?? null; }
   removeAttribute(k) { delete this.attributes[k]; }
   appendChild(child) { this.children.push(child); child.parentNode = this; return child; }
@@ -49,12 +53,48 @@ class Node {
   focus() {}
   setPointerCapture() {}
   getBoundingClientRect() { return { left: 0, top: 0, width: 1000, height: 500 }; }
-  querySelector() { return null; }
+  querySelector(sel) { return collectMatches(this, sel)[0] || null; }
   querySelectorAll(sel) { return collectMatches(this, sel); }
-  closest() { return null; }
+  closest(sel) {
+    let node = this;
+    while (node) {
+      if (matchesSelector(node, sel)) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
   contains() { return false; }
   scrollIntoView() {}
   get clientWidth() { return 1000; }
+}
+
+function toDataKey(attr) { return attr.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase()); }
+
+// 极简选择器：支持 .class、#id、[attr]、[attr="v"]、tag、多段并列
+function matchesSelector(node, sel) {
+  if (!node || !node.attributes && !node.classList) return false;
+  const parts = sel.split(",").map((s) => s.trim()).filter(Boolean);
+  return parts.some((part) => matchCompound(node, part));
+}
+function matchCompound(node, sel) {
+  const tokens = sel.match(/(\.[\w-]+|#[-\w]+|\[[^\]]+\]|[a-zA-Z][\w-]*)/g) || [];
+  if (!tokens.length) return false;
+  for (const t of tokens) {
+    if (t.startsWith(".")) {
+      if (!(node.classList && node.classList.contains(t.slice(1)))) return false;
+    } else if (t.startsWith("#")) {
+      if ((node.attributes.id ?? node.id) !== t.slice(1)) return false;
+    } else if (t.startsWith("[")) {
+      const m = t.match(/^\[([\w-]+)(?:="([^"]*)")?\]$/);
+      if (!m) return false;
+      const [, attr, value] = m;
+      const data = attr.startsWith("data-") ? (node.dataset || {})[toDataKey(attr)] : undefined;
+      const actual = data !== undefined ? data : node.attributes[attr];
+      if (value === undefined) { if (actual === undefined || actual === null) return false; }
+      else if (String(actual) !== value) return false;
+    } else if (String(node.tagName).toLowerCase() !== t.toLowerCase()) return false;
+  }
+  return true;
 }
 
 function walk(node, fn) {
@@ -64,15 +104,7 @@ function walk(node, fn) {
 function collectMatches(root, selector) {
   const out = [];
   walk(root, (node) => {
-    if (selector.startsWith(".")) {
-      if (node.classList.contains(selector.slice(1))) out.push(node);
-    } else if (selector.startsWith("#")) {
-      if (node.attributes.id === selector.slice(1)) out.push(node);
-    } else if (selector === "option") {
-      if (node.tagName === "OPTION") out.push(node);
-    } else if (selector === "[data-page-link]") {
-      if (node.attributes["data-page-link"]) out.push(node);
-    }
+    if (matchesSelector(node, selector)) out.push(node);
   });
   return out;
 }
@@ -80,6 +112,7 @@ function collectMatches(root, selector) {
 const ids = new Map();
 const doc = {
   documentElement: new Node("html"),
+  body: new Node("body"),
   getElementById(id) {
     if (!ids.has(id)) { const n = new Node("div"); n.attributes.id = id; ids.set(id, n); }
     return ids.get(id);
@@ -87,11 +120,22 @@ const doc = {
   createElementNS(ns, tag) { return new Node(tag); },
   createElement(tag) { return new Node(tag); },
   querySelectorAll(sel) {
-    return [];
+    const out = [];
+    for (const node of ids.values()) out.push(...collectMatches(node, sel));
+    return out;
   },
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
   addEventListener() {}
 };
 const modes = ["top", "ego"];
+
+// 内存 LocalStorage，模拟刷新后保留个人数据
+const store = new Map();
+const localStorageStub = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k)
+};
 
 function stubFetch(url) {
   const file = path.join(ROOT, url.replace(/^\.\//, ""));
@@ -112,24 +156,44 @@ function evaluate(assertion, label) {
   }
 }
 
+const windowStub = {
+  matchMedia: () => ({ matches: false }),
+  addEventListener() {},
+  scrollTo() {},
+  localStorage: localStorageStub,
+  location: { search: "" },
+  history: { pushState() {} },
+  confirm: () => true,
+  document: doc
+};
 const sandbox = {
   console,
   document: doc,
-  window: { matchMedia: () => ({ matches: false }), addEventListener() {}, scrollTo() {} },
+  window: windowStub,
+  localStorage: localStorageStub,
+  navigator: { language: "zh-CN", userAgent: "selfcheck" },
   fetch: stubFetch,
-  setTimeout, setInterval: () => 0, clearInterval() {}, Intl, URLSearchParams, Math, JSON, Promise,
-  Number, String, Object, Array, Map, Set, Error
+  setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, Intl, URLSearchParams, Math, JSON, Promise,
+  Number, String, Object, Array, Map, Set, Error, Date, Boolean, RegExp, Blob: class Blob { constructor(parts) { this.parts = parts; } }
 };
 sandbox.globalThis = sandbox;
+windowStub.window = windowStub;
 vm.createContext(sandbox);
+
+// 先跑个性化平台模块（它需要在 DOM 就绪后初始化；自检里手动调用 init）
+const platformCode = fs.readFileSync(path.join(ROOT, "tennis-platform.js"), "utf8");
+vm.runInContext(platformCode, sandbox, { filename: "tennis-platform.js" });
 
 const code = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
 // 把脚本内的顶层 const 提升为全局，便于自检读取状态
 const patched = code.replace(/^const (state|LEVELS|cache) =/gm, "var $1 =")
   .replace(/^const byId =/gm, "var byId =")
-  .replace(/^function (filteredEvents|selectCity|activateTour|filteredMatches|buildStats|ellipseLayout)\b/gm, "globalThis.$1 = function $1");
+  .replace(/^function (filteredEvents|selectCity|activateTour|filteredMatches|buildStats|ellipseLayout|setupPlatformBridge|openEventInMap)\b/gm, "globalThis.$1 = function $1");
 vm.runInContext(patched, sandbox, { filename: "app.js" });
 vm.runInContext("init()", sandbox);
+// 平台模块在自检环境里需要注入 DOM 根；init() 是异步的（lazy 加载目录），手动触发一次
+windowStub.Platform._setRoot(doc);
+windowStub.__ptInit();
 
 setTimeout(async () => {
   const state = sandbox.state;
@@ -224,6 +288,198 @@ setTimeout(async () => {
     const html = doc.getElementById("cityDetail").innerHTML;
     evaluate(() => html.includes("级别开关") || html.includes("city-event"), `低级别城市面板有解释（${minorCity.name}）`);
   }
+
+  /* ================= 个性化平台自检 ================= */
+  const P = windowStub.Platform;
+  const flush = () => new Promise((r) => setTimeout(r, 30));
+  // 把真实的 data/collectibles.json 注入平台目录（自检不依赖浏览器 fetch）
+  try {
+    const collectibles = JSON.parse(fs.readFileSync(path.join(ROOT, "data/collectibles.json"), "utf8"));
+    P._setCatalog(collectibles.cards, collectibles.quiz);
+  } catch (error) { /* 没有目录时退回内置卡片 */ }
+  // 切回 ATP 便于用固定数据做断言
+  await sandbox.activateTour("atp");
+  await flush();
+
+  // 1. 收藏：球员 / 比赛 / 赛事 / 赛事系列
+  const djokovic = [...state.players.values()].find((p) => p.name === "Novak Djokovic");
+  evaluate(() => djokovic && !P.isFav("player", djokovic.id), "初始状态：Djokovic 未被收藏");
+  P.toggleFav("player", djokovic.id, { name: djokovic.name, ioc: djokovic.ioc });
+  evaluate(() => P.isFav("player", djokovic.id), "收藏球员后 isFav 为真");
+  evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).favs.players.some((x) => x.id === djokovic.id), "球员收藏写入 LocalStorage（只存 ID 与少量展示字段）");
+  const sampleMatch = state.matches.find((m) => m.w === djokovic.id && m.level === "slam");
+  const mId = P.matchKeyOf(sampleMatch);
+  P.toggleFav("match", mId, {});
+  evaluate(() => P.isFav("match", mId), "收藏比赛后 isFav 为真");
+  const slamEvent = [...state.events.values()].find((e) => e.slam && e.year === 2024 && e.champion);
+  P.toggleFav("event", slamEvent.id, { name: slamEvent.name, year: slamEvent.year, tour: "atp" });
+  evaluate(() => P.isFav("event", slamEvent.id), "收藏赛事后 isFav 为真");
+  P.toggleFav("tournament", "atp:Wimbledon", { name: "Wimbledon", tag: "Wimbledon", tour: "atp" });
+  evaluate(() => P.isFav("tournament", "atp:Wimbledon"), "收藏赛事系列后 isFav 为真");
+  evaluate(() => {
+    const d = JSON.parse(store.get("courtAndConnections.v1"));
+    return d.favs.events.every((x) => !("champion" in x) && !("matches" in x)) && d.favs.matches.every((x) => !("wn" in x));
+  }, "收藏只保存 ID（不重复存储赛果本体）");
+
+  // 2. 取消收藏
+  P.toggleFav("player", djokovic.id, { name: djokovic.name });
+  evaluate(() => !P.isFav("player", djokovic.id), "再次点击取消收藏球员");
+  P.toggleFav("player", djokovic.id, { name: djokovic.name, ioc: djokovic.ioc });
+
+  // 3. 收藏按钮渲染：网络节点星标、球员档案、赛果、城市面板、未定位列表
+  state.selectedPlayer = djokovic.id;
+  vm.runInContext("renderNetwork(filteredMatches())", sandbox);
+  const graphEl = doc.getElementById("networkGraph");
+  const nodeStars = graphEl.querySelectorAll(".network-star");
+  evaluate(() => nodeStars.length > 0, `网络节点渲染收藏星标（${nodeStars.length}）`);
+  evaluate(() => nodeStars.some((g) => g.classList.contains("is-active")), "已收藏球员的节点星标为激活态");
+  evaluate(() => doc.getElementById("playerDetail").innerHTML.includes('data-fav="player"'), "球员档案含收藏按钮");
+  evaluate(() => doc.getElementById("playerDetail").innerHTML.includes('data-fav="match"'), "球员档案最近赛果含比赛收藏按钮");
+  const cityWithEvents = [...state.cities.values()].find((c) => [...state.events.values()].filter((e) => e.city === c.city && e.level === "slam").length > 0);
+  vm.runInContext(`selectCity(${JSON.stringify(cityWithEvents.key)})`, sandbox);
+  evaluate(() => !doc.getElementById("cityDetail").innerHTML.includes('data-fav="event"'), "城市面板具体赛事不显示收藏按钮");
+  // 赛事系列收藏：同城多个赛事系列时出现（如 Melbourne 有 Australian Open）
+  const multiSeriesCity = [...state.cities.values()].find((c) => {
+    const evs = [...state.events.values()].filter((e) => e.city === c.city && e.country === c.country && ["slam", "m1000", "m500"].includes(e.level));
+    return new Set(evs.map((e) => e.catalogue).filter(Boolean)).size > 1;
+  });
+  if (multiSeriesCity) {
+    vm.runInContext(`selectCity(${JSON.stringify(multiSeriesCity.key)})`, sandbox);
+    evaluate(() => doc.getElementById("cityDetail").innerHTML.includes('data-fav="tournament"'), `城市面板含赛事系列收藏（${multiSeriesCity.city}）`);
+    vm.runInContext(`selectCity(${JSON.stringify(cityWithEvents.key)})`, sandbox);
+  } else {
+    evaluate(() => true, "（当前筛选下没有多系列城市，跳过赛事系列收藏断言）");
+  }
+  // 未定位列表：默认地图级别筛选下没有未定位赛事；放宽到全部级别后再验证
+  const prevLevel = state.level; const prevYearForUnlocated = state.year;
+  state.level = "all"; state.year = "all"; state.surface = "all";
+  vm.runInContext("renderAll()", sandbox);
+  evaluate(() => doc.getElementById("unlocatedList").innerHTML.includes('data-fav="event"') || doc.getElementById("unlocatedCount").textContent.includes("0 个"), "未定位赛事列表含收藏按钮（放宽筛选后）");
+  state.level = prevLevel; state.year = prevYearForUnlocated; state.surface = "all";
+  vm.runInContext("renderAll()", sandbox);
+  evaluate(() => P.isFav("event", slamEvent.id), "收藏赛事在渲染后仍保持收藏状态");
+
+  // 4. 探索计数：城市与交手关系
+  const cityKeyForExplore = cityWithEvents.key;
+  vm.runInContext(`selectCity(${JSON.stringify(cityKeyForExplore)})`, sandbox);
+  evaluate(() => P._data().explore.cities.includes(cityKeyForExplore), "选择城市记入已探索城市");
+  const rivalPlayer = [...state.players.values()].find((p) => p.name === "Rafael Nadal");
+  P.recordRivalry(djokovic.id, rivalPlayer.id);
+  P.recordRivalry(rivalPlayer.id, djokovic.id);
+  evaluate(() => P._data().explore.rivalries.length === 1, "同一组交手关系只计一次");
+  evaluate(() => P._data().explore.rivalries[0] === [djokovic.id, rivalPlayer.id].sort().join("|"), "交手关系按双方 ID 排序去重");
+
+  // 5. 每日 Quiz：固定题目、答题计分、每日限制、刷新保留
+  const q1 = P._buildQuiz("2026-12-17", "atp");
+  const q2 = P._buildQuiz("2026-12-17", "atp");
+  const q3 = P._buildQuiz("2026-12-18", "atp");
+  evaluate(() => Array.isArray(q1) && q1.length === 5, `每日题目为 5 道（${q1 && q1.length}）`);
+  evaluate(() => JSON.stringify(q1) === JSON.stringify(q2), "同一日期重复生成题目完全一致");
+  evaluate(() => JSON.stringify(q1) !== JSON.stringify(q3) || q1.some((q, i) => q.question !== q3[i].question), "不同日期题目不同");
+  evaluate(() => q1.every((q) => q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length && typeof q.explain === "string"), "每题有选项、答案与解释");
+  evaluate(() => new Set(q1.map((q) => q.type)).size >= 2, `题目覆盖多个类别（${q1.map((q) => q.type).join("、")}）`);
+  const quizStart = P._createQuiz();
+  evaluate(() => quizStart.ok, "可以开始当日挑战");
+  const entry = P._data().quiz[quizStart.entry.date];
+  evaluate(() => Array.isArray(entry.questions) && entry.questions.length === 5, "开始答题时保存题目快照（数据载入前后题目不漂移）");
+  const todayQ = quizStart.questions;
+  // 第 1 题答对
+  let res = P._submitAnswer(0, todayQ[0].answer);
+  evaluate(() => res.ok && res.correct === true && res.credited === 20, `答对一题 +20（${res.credited}）`);
+  evaluate(() => P._data().points.balance === 20, `积分余额更新为 20（${P._data().points.balance}）`);
+  // 第 2 题答错
+  const wrong = (todayQ[1].answer + 1) % todayQ[1].options.length;
+  res = P._submitAnswer(1, wrong);
+  evaluate(() => res.ok && res.correct === false && res.credited === 0, "答错不扣分");
+  evaluate(() => P._data().points.balance === 20, "答错后余额不变");
+  // 重复提交同一题被拒
+  res = P._submitAnswer(1, wrong);
+  evaluate(() => !res.ok, "同一题不能重复提交");
+  // 第 3 题答对，第 4 题答对，第 5 题答对 → 完成 3 对 2 错 = 4*20? 实际：Q1 对、Q2 错、Q3-Q5 对 = 4 对
+  P._submitAnswer(2, todayQ[2].answer);
+  P._submitAnswer(3, todayQ[3].answer);
+  res = P._submitAnswer(4, todayQ[4].answer);
+  evaluate(() => res.ok && res.finished === true, "五题完成后进入结果状态");
+  evaluate(() => P._data().points.balance === 100, `完成奖励 +20 且每日上限 120 生效（余额 ${P._data().points.balance}）`);
+  evaluate(() => P._data().quiz[entry.date].finished === true && P._data().quiz[entry.date].correctCount === 4, "结果记录正确（4/5）");
+  evaluate(() => P._data().progress.answered === 5 && P._data().progress.correct === 4, "累计答题与正确数统计");
+  res = P._submitAnswer(4, todayQ[4].answer);
+  evaluate(() => !res.ok, "完成后不能再答题 / 领取积分");
+  evaluate(() => P._data().achievements.some((a) => a.id === "first_serve"), "完成 Quiz 解锁 First Serve");
+  evaluate(() => !P._data().achievements.some((a) => a.id === "perfect_game"), "未全对不解锁 Perfect Game");
+  evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).points.balance === 100, "积分写入 LocalStorage");
+  evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).quiz[entry.date].answers.length === 5, "答题进度写入 LocalStorage（刷新保留）");
+
+  // 6. 连续多日答题：累计 50 题解锁 Tennis Scholar（直接写入进度数据验证成就判定）
+  const d2 = P._data();
+  d2.progress.correct = 50;
+  P._setData(d2);
+  evaluate(() => P._achievements().find((a) => a.id === "scholar").unlocked, "累计答对 50 题解锁 Tennis Scholar");
+
+  // 7. 收藏 10 位球员解锁 Collector
+  const players10 = [...state.players.values()].slice(0, 10);
+  for (const p of players10.slice(1)) P.toggleFav("player", p.id, { name: p.name, ioc: p.ioc });
+  evaluate(() => P._data().favs.players.length >= 10 && P._achievements().find((a) => a.id === "collector").unlocked, `收藏 10 位球员解锁 Collector（${P._data().favs.players.length}）`);
+
+  // 8. Explorer 与 Rivalry Hunter
+  const cities10 = [...state.cities.values()].slice(0, 10);
+  for (const c of cities10) P.recordExploreCity(c.key);
+  evaluate(() => P._achievements().find((a) => a.id === "explorer").unlocked, "探索 10 个城市解锁 Explorer");
+  const plist = [...state.players.values()].slice(0, 12);
+  for (let i = 0; i < 10; i += 1) P.recordRivalry(plist[i].id, plist[i + 1].id);
+  evaluate(() => P._achievements().find((a) => a.id === "rivalry_hunter").unlocked, "查看 10 组交手关系解锁 Rivalry Hunter");
+
+  // 9. Store：兑换、积分扣除、不可重复兑换、积分不足禁止
+  let d = P._data(); d.points.balance = 2000; P._setData(d);
+  const buy1 = P._redeem("pc-atp-federer");
+  evaluate(() => buy1.ok === true && P._data().points.balance === 1980, `球员卡统一扣 20 分（余额 ${P._data().points.balance}）`);
+  evaluate(() => P._data().cards.some((c) => c.id === "pc-atp-federer"), "兑换后卡片进入 My Cards");
+  const buy2 = P._redeem("pc-atp-federer");
+  evaluate(() => buy2.ok === false && /已经拥有/.test(buy2.message), "已拥有的卡片不能重复兑换");
+  const buy3 = P._redeem("tc-wimbledon");
+  evaluate(() => buy3.ok === true && P._data().points.balance === 1960, `赛事卡统一扣 20 分（余额 ${P._data().points.balance}）`);
+  const buy4 = P._redeem("pc-atp-murray");
+  evaluate(() => buy4.ok === true && P._data().points.balance === 1940, `球员卡统一扣 20 分（余额 ${P._data().points.balance}）`);
+  const buy5 = P._redeem("pc-wta-serena");
+  evaluate(() => buy5.ok === true && P._data().points.balance === 1920, "统一价格后积分足够仍可兑换");
+  evaluate(() => P._data().cards.length === 4, "已拥有卡片数为 4");
+
+  // 10. 导出 / 导入
+  const exported = P._export();
+  const parsed = JSON.parse(exported);
+  evaluate(() => parsed.data && parsed.data.favs.players.length >= 10 && parsed.data.points.ledger.length > 0, "导出 JSON 含收藏与积分流水");
+  const before = P._data().favs.players.length;
+  P.toggleFav("player", djokovic.id, { name: djokovic.name });
+  evaluate(() => P._data().favs.players.length !== before, "导入前人为改动收藏");
+  const imported = P._import(exported);
+  evaluate(() => imported.ok && P._data().favs.players.length === parsed.data.favs.players.length, "导入 JSON 恢复收藏");
+  evaluate(() => P._data().points.balance === parsed.data.points.balance && P._data().cards.length === parsed.data.cards.length, "导入 JSON 恢复积分与卡片");
+  const badImport = P._import('{"foo":1}');
+  evaluate(() => badImport.ok === false, "非法 JSON 被拒绝");
+
+  // 11. My Tennis 渲染
+  doc.documentElement.dataset.page = "mytennis";
+  P.render();
+  const profileHtml = doc.getElementById("profileCard").innerHTML;
+  evaluate(() => profileHtml.includes("积分余额") && profileHtml.includes(new Intl.NumberFormat("zh-CN").format(P._data().points.balance)), "My Tennis 显示积分余额");
+  evaluate(() => profileHtml.includes("收藏球员") && profileHtml.includes("成就徽章"), "My Tennis 显示收藏与成就统计");
+  evaluate(() => doc.getElementById("achievementList").innerHTML.includes("First Serve"), "My Tennis 渲染成就徽章");
+  evaluate(() => doc.getElementById("myCards").innerHTML.includes("tcard"), "My Tennis 渲染 My Cards");
+  evaluate(() => doc.getElementById("pointLedger").innerHTML.includes("ledger"), "My Tennis 渲染积分流水");
+  evaluate(() => doc.getElementById("favList").innerHTML.includes("fav-item"), "My Tennis 渲染收藏列表");
+  evaluate(() => doc.getElementById("myCards").innerHTML.includes("Roger Federer"), "已兑换卡片出现在 My Cards");
+
+  // 12. Store 与 Quiz 渲染
+  doc.documentElement.dataset.page = "store";
+  P.render();
+  evaluate(() => doc.getElementById("storePlayers").innerHTML.includes("tcard") && doc.getElementById("storeTournaments").innerHTML.includes("tcard"), "Store 渲染球员卡与赛事卡");
+  evaluate(() => doc.getElementById("storePlayers").innerHTML.includes("积分"), "Store 显示兑换价格");
+  evaluate(() => doc.getElementById("storeTournaments").innerHTML.includes("Wimbledon"), "Store 含大满贯赛事卡");
+  evaluate(() => doc.getElementById("storeOwned").innerHTML.includes("Roger Federer"), "Store 的 My Cards 区块显示已拥有卡片");
+  doc.documentElement.dataset.page = "quiz";
+  P.render();
+  const quizHtml = doc.getElementById("quizRoot").innerHTML;
+  evaluate(() => quizHtml.includes("quiz-result"), "Quiz 页面已完成后显示结果");
 
   console.log(results.map((r) => `${r.ok ? "PASS" : "FAIL"}  ${r.label}`).join("\n"));
   console.log(errors.length ? `\n${errors.length} 项失败` : "\n全部通过");

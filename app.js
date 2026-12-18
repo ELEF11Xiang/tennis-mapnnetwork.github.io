@@ -22,6 +22,9 @@ const LEVELS = {
   other:     { label: "其他",         short: "?",    color: "#c9c5b5", group: "other", map: false, rank: 6 }
 };
 
+// 供个性化平台（tennis-platform.js）读取级别标签；脚本按顺序加载，此处仅做暴露。
+if (typeof window !== "undefined") window.LEVELS = LEVELS;
+
 // 地图上可切换显示的级别组。总决赛与团体赛在数据里没有可定位的举办城市
 // （总决赛仅 WTA 早期 2 城，团体赛全为主客场制），因此不提供开关，也不出现在图例中。
 const MAP_GROUPS = [
@@ -47,6 +50,7 @@ const state = {
   year: "all",
   level: "map",
   surface: "all",
+  favoritesOnly: false,
   mapGroups: new Set(MAP_GROUPS.filter((g) => g.on).map((g) => g.key)),
   mapZoom: 1.12,
   mapCenter: { x: 500, y: 250 },
@@ -56,11 +60,72 @@ const state = {
   focusedCity: "",
   search: "",
   selectedPlayer: "",
-  edgeThreshold: 2
+  edgeThreshold: 2,
+  selectedEventId: "",
+  pendingDetail: null,
+  finalByTourney: new Map()
 };
 
 const cache = new Map();
 let loadGeneration = 0;
+
+/* ------------------------------ 个性化平台钩子 ------------------------------ */
+// 平台模块（tennis-platform.js）负责收藏、积分、答题与卡片；这里只提供访问器与少量渲染辅助。
+const PT = () => (typeof window !== "undefined" && window.Platform) ? window.Platform : null;
+// 球员照片索引：images/players/manifest.json（按 排名/unique_players.csv 名单抓取的 Getty 缩略图）
+const playerPhotoIndex = new Map();
+function normalizePlayerName(value) {
+  return String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’`]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function loadPlayerPhotos() {
+  if (playerPhotoIndex.size || typeof fetch !== "function") return;
+  fetch("./images/players/manifest.json")
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json) => {
+      if (!json || !json.players) return;
+      for (const [slug, info] of Object.entries(json.players)) {
+        const key = normalizePlayerName(info.name || slug.replace(/-/g, " "));
+        playerPhotoIndex.set(key, `./${info.file ? String(info.file).replace(/^\.?\//, "") : `images/players/${slug}.jpg`}`);
+      }
+      if (!state.loading) renderPlayerDetail(buildStats(filteredMatches()), state.selectedPlayer);
+    })
+    .catch(() => { /* 照片索引缺失不影响其它功能 */ });
+}
+function playerPhotoUrl(name) {
+  return playerPhotoIndex.get(normalizePlayerName(name)) || "";
+}
+function favOn(kind, id) { const p = PT(); return p && p.isFav ? p.isFav(kind, id) : false; }
+function favBtnHtml(kind, id, payload = {}) {
+  const on = favOn(kind, id);
+  const attrs = [`class="fav-btn${on ? " is-active" : ""}"`, `type="button"`, `data-fav="${escAttr(kind)}"`, `data-fav-id="${escAttr(id)}"`,
+    `data-fav-name="${escAttr(payload.name || "")}"`, `data-fav-ioc="${escAttr(payload.ioc || "")}"`,
+    `data-fav-year="${escAttr(payload.year || "")}"`, `data-fav-tour="${escAttr(payload.tour || "")}"`,
+    `data-fav-tag="${escAttr(payload.tag || "")}"`, `aria-pressed="${on}"`, `title="${on ? "已收藏，点击取消" : "收藏"}"`].join(" ");
+  return `<${payload.tagName || "button"} ${attrs}>${on ? "★ 已收藏" : "☆ 收藏"}</${payload.tagName || "button"}>`;
+}
+function escAttr(v) { return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function playerFavPayload(id, name, ioc) { return { name: name || "", ioc: ioc || "" }; }
+function matchFavId(m) { return [m.tid, m.date, m.round, m.w, m.l].join("|"); }
+function matchFavHtml(m) {
+  return favBtnHtml("match", matchFavId(m), { name: `${m.wn} vs ${m.ln}` });
+}
+function eventFavHtml(e) {
+  return favBtnHtml("event", e.id, { name: e.name, year: e.year, tour: e.tour || state.tour });
+}
+function tournamentFavId(tour, tag) { return `${tour}:${tag}`; }
+function syncFavButtons() { const p = PT(); if (p && p.syncFavButtons) p.syncFavButtons(); }
+/** 平台模块在收藏切换后调用：重绘依赖收藏状态的面板（不重载数据）。 */
+function refreshFavViews() {
+  if (state.loading) return;
+  try {
+    renderMap();
+    renderCityDetail();
+    renderPlayerDetail(buildStats(filteredMatches()), state.selectedPlayer);
+    renderUnlocated();
+  } catch (error) { /* 页面不可见时忽略 */ }
+}
+if (typeof window !== "undefined") window.__appFavRefresh = refreshFavViews;
 
 /* ------------------------------ 工具 ------------------------------ */
 const byId = (id) => document.getElementById(id);
@@ -151,6 +216,11 @@ async function fetchTour(tour) {
       if (!csvRes.ok) throw new Error(`data/matches_${tour}.csv 读取失败（HTTP ${csvRes.status}）`);
       const matches = parseMatches(await csvRes.text());
       const profiles = new Map((playersRes.players || []).map((p) => [p.id, p]));
+      // 把事件目录与球员表压缩成数组，供个性化平台（Quiz 生成、My Tennis）读取
+      const events = (catalogue.events || []).map((e) => ({ ...e }));
+      const players = (playersRes.players || []).map((p) => ({ ...p }));
+      cache.set(`${tour}-data`, { matches, events, players });
+      // （平台侧通过 getTours() 读取，不直接接触 cache）
       return { matches, catalogue, manifest, world, profiles, websites };
     })());
   }
@@ -191,9 +261,31 @@ async function activateTour(tour, { resetState = true } = {}) {
     indexPlayers();
     indexEvents(data.catalogue);
     state.loading = false;
+    if (PT() && typeof PT().onDataLoaded === "function") PT().onDataLoaded();
     populateFilters();
     syncFormControls();
+    // 跨巡回赛的详情跳转：数据就绪后恢复待选中的球员 / 城市 / 赛事
+    const pending = state.pendingDetail;
+    state.pendingDetail = null;
+    if (pending) {
+      if (pending.player) state.selectedPlayer = pending.player;
+      if (pending.city) openCityInMap(pending.city);
+      if (pending.event) {
+        const event = state.events.get(pending.event);
+        if (event) {
+          openCityInMap(cityKey(event.city, event.country));
+          // 与 openEventInMap 一致：250 级赛事自动打开地图开关
+          if (groupOf(event.level) === "250" && !state.mapGroups.has("250")) {
+            state.mapGroups.add("250");
+            const showMinor = byId("showMinor");
+            if (showMinor) showMinor.checked = true;
+          }
+        }
+        state.selectedEventId = pending.event;
+      }
+    }
     renderAll();
+    if (pending && pending.event) renderCityDetail();
   } catch (error) {
     if (generation !== loadGeneration) return;
     state.loading = false;
@@ -225,6 +317,17 @@ function indexEvents(catalogue) {
   }
   state.cities = new Map();
   for (const city of catalogue.cities) state.cities.set(city.key, { ...city, events: [...city.events] });
+  // 决赛赛果索引：城市面板的决赛记录也要能收藏（比赛收藏）
+  state.finalByTourney = new Map();
+  for (const m of state.matches) {
+    if (m.round === "F" && !state.finalByTourney.has(m.tid)) state.finalByTourney.set(m.tid, m);
+  }
+}
+
+/** 取某事件（目录事件 id = tour:tid）的决赛比赛对象，用于比赛收藏 */
+function finalMatchOf(event) {
+  if (!event || !state.finalByTourney) return null;
+  return state.finalByTourney.get(event.id.split(":").slice(1).join(":")) || null;
 }
 
 /* ------------------------------ 筛选 ------------------------------ */
@@ -253,7 +356,9 @@ function mapLevelMatches(event) {
 function mapScopeMatches(event) {
   return (state.year === "all" || String(event.year) === state.year) &&
     mapLevelMatches(event) &&
-    (state.surface === "all" || event.surface === state.surface);
+    (state.surface === "all" || event.surface === state.surface) &&
+    (!state.favoritesOnly || favOn("event", event.id) ||
+      (event.catalogue && favOn("tournament", tournamentFavId(state.tour, event.catalogue))));
 }
 
 function filteredEvents() {
@@ -300,6 +405,7 @@ function syncFormControls() {
   byId("surfaceFilter").value = state.surface;
   byId("networkSearch").value = state.search;
   byId("showMinor").checked = state.mapGroups.has("250");
+  byId("showFavoritesOnly").checked = state.favoritesOnly;
   byId("edgeThreshold").value = String(state.edgeThreshold);
   byId("edgeThresholdValue").textContent = String(state.edgeThreshold);
 }
@@ -548,11 +654,13 @@ function renderUnlocated() {
     return;
   }
   const sorted = all.sort((a, b) => (b.year - a.year) || a.name.localeCompare(b.name)).slice(0, 60);
-  list.innerHTML = sorted.map((e) => `<div class="unlocated-item"><span>${esc(e.name)}</span><span>${esc(levelOf(e.level).label)}</span><span>${esc(e.year)}</span></div>`).join("");
+  list.innerHTML = sorted.map((e) => `<div class="unlocated-item"><span>${esc(e.name)}</span><span>${esc(levelOf(e.level).label)}</span><span>${esc(e.year)}</span>${eventFavHtml(e)}</div>`).join("");
 }
 
 function selectCity(key, toggle = true) {
   state.selectedCity = toggle && state.selectedCity === key ? "" : key;
+  state.selectedEventId = "";
+  if (state.selectedCity && PT() && PT().recordExploreCity) { PT().recordExploreCity(key); syncFavButtons(); }
   const city = state.cities.get(key);
   if (city) {
     const [x, y] = project(city.lon, city.lat);
@@ -600,24 +708,59 @@ function renderCityDetail() {
         : '<p class="placeholder">当前年份、级别与场地筛选下，这座城市没有可见赛事。</p>');
     return;
   }
+  // 赛事系列（同一 catalogue tag 的历届赛事）收藏
+  const seriesByTag = new Map();
+  for (const e of events) if (e.catalogue) seriesByTag.set(e.catalogue, e);
+  const seriesRows = seriesByTag.size > 0 ? `<div class="series-row">赛事系列：${[...seriesByTag.values()].map((e) => {
+    const id = tournamentFavId(state.tour, e.catalogue);
+    const on = favOn("tournament", id);
+    const website = eventWebsite(e);
+    return `<span class="series-chip"><button type="button" class="fav-btn series-fav${on ? " is-active" : ""}" data-fav="tournament" data-fav-id="${escAttr(id)}" data-fav-name="${escAttr(e.catalogue)}" data-fav-tag="${escAttr(e.catalogue)}" data-fav-tour="${escAttr(state.tour)}" aria-pressed="${on}" title="${on ? "已收藏赛事系列" : "收藏赛事系列"}">${on ? "★" : "☆"}</button>${esc(e.catalogue)}${website ? `<a class="series-website" href="${escAttr(website.url)}" target="_blank" rel="noopener noreferrer" title="${escAttr(website.name || "巡回赛官方网站")}">官网 ↗</a>` : ""}</span>`;
+  }).join("")}</div>` : "";
   const rows = events.map((e) => {
     const info = levelOf(e.level);
     const date = `${e.start.slice(0, 4)}-${e.start.slice(4, 6)}-${e.start.slice(6, 8)}`;
+    // 决赛记录本身也可以收藏（比赛收藏键 = tid|date|round|w|l）
+    const finalMatch = e.champion ? finalMatchOf(e) : null;
     const champ = e.champion
-      ? `<p class="city-champion"><b>冠军</b> ${esc(e.champion)}${e.runner_up ? ` · 胜 ${esc(e.runner_up)}` : ""}</p><p class="city-event-meta">${esc(e.final_score || "比分未收录")}</p>`
+      ? `<p class="city-champion"><b>冠军</b> ${esc(e.champion)}${e.runner_up ? ` · 胜 ${esc(e.runner_up)}` : ""}${finalMatch ? matchFavHtml(finalMatch) : ""}</p><p class="city-event-meta">${esc(e.final_score || "比分未收录")}</p>`
       : '<p class="city-empty">未收录决赛记录</p>';
-    const website = eventWebsite(e);
-    const websiteRow = website
-      ? `<p class="city-website"><a href="${esc(website.url)}" target="_blank" rel="noopener noreferrer">官方网站 ↗</a>${website.name ? `<span class="city-website-name">${esc(website.name)}</span>` : ""}</p>`
-      : "";
-    return `<div class="city-event">
-      <div class="city-event-head"><strong>${esc(e.name)}</strong><span class="level-tag" style="background:${info.color}">${esc(info.label)}</span></div>
+    return `<div class="city-event${state.selectedEventId === e.id ? " is-focused" : ""}" data-event-id="${escAttr(e.id)}">
+      <div class="city-event-head"><strong>${esc(e.name)}</strong><span class="city-event-tags"><span class="level-tag" style="background:${info.color}">${esc(info.label)}</span></span></div>
       <p class="city-event-meta"><span>${esc(e.year)}</span> · <span>${esc(date)}</span> · <span>${esc(e.surface || "场地未知")}</span> · <span>${fmt(e.matches)} 场</span></p>
       ${champ}
-      ${websiteRow}
     </div>`;
   }).join("");
-  box.innerHTML = `<h3 class="city-heading">${esc(city.city)}</h3><p class="city-sub">${esc(city.country)} · 当前可见 ${events.length} 个赛事</p>${rows}`;
+  box.innerHTML = `<h3 class="city-heading">${esc(city.city)}</h3><p class="city-sub">${esc(city.country)} · 当前可见 ${events.length} 个赛事 · 点击 ☆ 收藏赛事</p>${seriesRows}${rows}`;
+  if (state.selectedEventId) {
+    const target = box.querySelector(".city-event.is-focused");
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+}
+
+// 从 My Tennis 等页面跳转来：选中城市并展示对应赛事
+function openEventInMap(eventId) {
+  const event = state.events.get(eventId);
+  if (!event) return false;
+  state.selectedEventId = eventId;
+  // 目标赛事若属于 250 及以下（需要地图开关才显示），自动打开开关以便看到它
+  if (groupOf(event.level) === "250" && !state.mapGroups.has("250")) {
+    state.mapGroups.add("250");
+    const showMinor = byId("showMinor");
+    if (showMinor) showMinor.checked = true;
+  }
+  const key = cityKey(event.city, event.country);
+  state.selectedCity = key;
+  state.focusedCity = key;
+  if (PT() && PT().recordExploreCity) PT().recordExploreCity(key);
+  if (event.lat !== null && event.lon !== null) {
+    const [x, y] = project(event.lon, event.lat);
+    state.mapZoom = Math.max(state.mapZoom, 3.4);
+    state.mapCenter = { x, y };
+  }
+  renderMap();
+  renderCityDetail();
+  return true;
 }
 
 function initMapSearch() {
@@ -642,6 +785,21 @@ function initMap() {
     state.mapZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.mapZoom * factor));
     renderMap();
   };
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const oldView = currentView();
+    const rect = svg.getBoundingClientRect();
+    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const anchorX = oldView.x + rx * oldView.width;
+    const anchorY = oldView.y + ry * oldView.height;
+    const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.mapZoom * (e.deltaY < 0 ? 1.18 : 1 / 1.18)));
+    const nextWidth = MAP_W / nextZoom;
+    const nextHeight = MAP_H / nextZoom;
+    state.mapZoom = nextZoom;
+    state.mapCenter = { x: anchorX + (0.5 - rx) * nextWidth, y: anchorY + (0.5 - ry) * nextHeight };
+    renderMap();
+  }, { passive: false });
   byId("mapZoomIn").addEventListener("click", () => zoom(1.4));
   byId("mapZoomOut").addEventListener("click", () => zoom(1 / 1.4));
   byId("mapReset").addEventListener("click", () => {
@@ -675,6 +833,11 @@ function initMap() {
   byId("showMinor").addEventListener("change", (e) => {
     if (e.target.checked) state.mapGroups.add("250");
     else state.mapGroups.delete("250");
+    renderMap();
+    renderStats(filteredMatches(), buildStats(filteredMatches()));
+  });
+  byId("showFavoritesOnly").addEventListener("change", (e) => {
+    state.favoritesOnly = e.target.checked;
     renderMap();
     renderStats(filteredMatches(), buildStats(filteredMatches()));
   });
@@ -790,6 +953,28 @@ function renderNetwork(matches) {
     const label = svgEl("text", { x: labelX, y: labelY, "text-anchor": anchor });
     label.textContent = node.name.length > 14 ? `${node.name.slice(0, 13)}…` : node.name;
     g.append(label);
+    // 收藏星标：位于节点外侧，避开标签；点击时阻止冒泡，避免同时选中节点
+    const starOn = favOn("player", node.id);
+    const sx = pt.x + nx * (radius + 13);
+    const sy = pt.y + ny * (radius + 13) - 1;
+    const star = svgEl("g", { class: `network-star${starOn ? " is-active" : ""}`, role: "button", tabindex: "0", "aria-pressed": String(starOn), "aria-label": starOn ? `取消收藏 ${node.name}` : `收藏 ${node.name}` });
+    const starTitle = svgEl("title");
+    starTitle.textContent = starOn ? "已收藏 · 点击取消" : "收藏球员";
+    star.append(svgEl("circle", { cx: sx, cy: sy, r: 7 }), starTitle);
+    const starText = svgEl("text", { x: sx, y: sy + 3.2, "text-anchor": "middle" });
+    starText.textContent = starOn ? "★" : "☆";
+    star.append(starText);
+    const toggleStar = (e) => {
+      e.stopPropagation();
+      const p = PT();
+      if (!p || !p.toggleFav) return;
+      p.toggleFav("player", node.id, { name: node.name, ioc: node.ioc || "" });
+      renderNetwork(matches);
+      renderPlayerDetail(stats, state.selectedPlayer);
+    };
+    star.addEventListener("click", toggleStar);
+    star.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggleStar(e); } });
+    g.append(star);
     const choose = () => {
       state.selectedPlayer = state.selectedPlayer === node.id ? "" : node.id;
       renderNetwork(matches);
@@ -833,8 +1018,9 @@ function renderPlayerDetail(stats, selected) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 6)
     .map((pair) => {
-      const other = state.players.get(pair.a === selected ? pair.b : pair.a);
-      return `<button type="button" data-rival="${esc(pair.a === selected ? pair.b : pair.a)}"><span>${esc(other?.name || "?")}</span><small>${pair.count} 场 ↗</small></button>`;
+      const otherId = pair.a === selected ? pair.b : pair.a;
+      const other = state.players.get(otherId);
+      return `<button type="button" data-rival="${esc(otherId)}"><span>${esc(other?.name || "?")}</span><small>${pair.count} 场 ↗</small></button>`;
     }).join("");
   const recent = state.matches
     .filter((m) => (m.w === selected || m.l === selected) &&
@@ -846,7 +1032,7 @@ function renderPlayerDetail(stats, selected) {
     .map((m) => {
       const won = m.w === selected;
       const other = won ? m.ln : m.wn;
-      return `<li><span>${m.date.slice(0, 4)}-${m.date.slice(4, 6)}</span><span>${won ? "胜" : "负"} ${esc(other)} · ${esc(m.name)}（${esc(m.round)}）</span></li>`;
+      return `<li><span>${m.date.slice(0, 4)}-${m.date.slice(4, 6)}</span><span>${won ? "胜" : "负"} ${esc(other)} · ${esc(m.name)}（${esc(m.round)}）</span>${matchFavHtml(m)}</li>`;
     }).join("");
   const winRate = player.appearances ? Math.round((player.wins / player.appearances) * 100) : 0;
   const profile = state.profiles.get(selected) || {};
@@ -857,7 +1043,8 @@ function renderPlayerDetail(stats, selected) {
   const titleLine = profile.titles !== undefined
     ? `<p class="player-bio">档案赛事冠军 <b>${fmt(profile.titles)}</b> 个 · 亚军 ${fmt(profile.finals || 0)} 个 <span>（仅统计本站已定位级别的决赛）</span></p>`
     : "";
-  box.innerHTML = `<h3 class="player-name">${esc(player.name)}</h3>
+  const photo = playerPhotoUrl(player.name);
+  box.innerHTML = `<div class="player-head">${photo ? `<img class="player-photo" src="${escAttr(photo)}" alt="${escAttr(player.name)}" loading="lazy">` : ""}<h3 class="player-name">${esc(player.name)}</h3>${favBtnHtml("player", player.id, playerFavPayload(player.id, player.name, player.ioc || profile.ioc || ""))}</div>
     <p class="player-meta">${esc(player.ioc || "国家/地区未知")} · ID ${esc(player.id)}</p>
     ${bio ? `<p class="player-bio">${esc(bio)}</p>` : ""}
     ${titleLine}
@@ -866,15 +1053,21 @@ function renderPlayerDetail(stats, selected) {
       <div><strong>${fmt(player.opponents.size)}</strong><span>不同对手</span></div>
       <div><strong>${winRate}%</strong><span>样本胜率</span></div>
     </div>
-    <p class="rival-list-title">交手最多的对手</p>
+    <p class="rival-list-title">交手最多的对手 <small>点击查看该球员的网络并记入「交手关系」成就</small></p>
     <div class="rival-list">${rivals || '<span class="placeholder">当前筛选下暂无对手记录。</span>'}</div>
-    <p class="rival-list-title">最近赛果</p>
+    <p class="rival-list-title">最近赛果 <small>点击 ☆ 收藏比赛</small></p>
     <ul class="recent-list">${recent || "<li><span>—</span><span>当前筛选下暂无赛果</span></li>"}</ul>`;
   box.querySelectorAll("[data-rival]").forEach((button) => {
     button.addEventListener("click", () => {
-      state.selectedPlayer = button.dataset.rival;
+      const rivalId = button.dataset.rival;
+      state.selectedPlayer = rivalId;
+      if (PT() && PT().recordRivalry) PT().recordRivalry(selected, rivalId);
       renderNetwork(filteredMatches());
     });
+  });
+  box.querySelectorAll("[data-fav]").forEach((btn) => {
+    // 点击后由平台模块统一切换收藏并刷新；这里负责重绘面板
+    btn.addEventListener("click", () => setTimeout(() => renderPlayerDetail(stats, state.selectedPlayer), 0));
   });
 }
 
@@ -908,8 +1101,10 @@ function renderMethodCoverage() {
   const el = byId("methodCoverage");
   if (!el || !mf) return;
   const end = mf.coverage_end;
-  el.textContent = `${mf.tour.toUpperCase()} 本地文件覆盖 ${mf.coverage_start.slice(0, 4)}—${end.slice(0, 4)}（最后一场 ${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}），共 ${fmt(mf.matches_by_level ? Object.values(mf.matches_by_level).reduce((a, b) => a + b, 0) : 0)} 场有效赛果。` +
-    (mf.last_year_months_missing?.length ? `其中 ${end.slice(0, 4)} 年 ${mf.last_year_months_missing.length} 个月的赛季记录尚未收录，因此该赛季数字偏低，不应据此判断赛季规模。` : "");
+  const total = mf.matches_by_level ? Object.values(mf.matches_by_level).reduce((sum, value) => sum + Number(value || 0), 0) : 0;
+  const missingMonths = mf.last_year_months_missing || [];
+  el.textContent = `${mf.tour.toUpperCase()} 本地赛果覆盖 ${mf.coverage_start.slice(0, 4)}-${mf.coverage_start.slice(4, 6)}-${mf.coverage_start.slice(6, 8)} 至 ${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}；按赛事级别汇总 ${fmt(total)} 场，排除 ${fmt(mf.walkovers_excluded || 0)} 条 W/O，保留 ${fmt(mf.retired_included || 0)} 条退赛记录。` +
+    (missingMonths.length ? `${end.slice(0, 4)} 年仅覆盖 ${mf.last_year_months_present?.join("、") || "部分月份"} 月；缺少 ${missingMonths.join("、")}，故末年不是完整赛季，不宜与完整年份直接比较。` : "");
 }
 
 /* ------------------------------ 渲染总控 ------------------------------ */
@@ -994,12 +1189,74 @@ function init() {
   document.querySelectorAll("[data-tour-choice]").forEach((button) => {
     button.addEventListener("click", () => window.setSiteTour(button.dataset.tourChoice));
   });
-  window.siteTourChanged = (tour) => activateTour(tour);
+  // Keep the active year / level / surface when comparing ATP and WTA.
+  window.siteTourChanged = (tour) => activateTour(tour, { resetState: false });
+  window.sitePageChanged = (page) => {
+    if (page === "map" && state.pendingEvent) {
+      const id = state.pendingEvent; state.pendingEvent = "";
+      openEventInMap(id);
+    }
+  };
   renderLegends();
   bindFilters();
   initMap();
   initHero();
+  setupPlatformBridge();
+  loadPlayerPhotos();
   activateTour(state.tour);
+}
+
+/* 把站内数据与个性化平台连接：供 My Tennis 跳转详情、Quiz 生成题目 */
+function setupPlatformBridge() {
+  const api = PT();
+  if (!api) return;
+  api.getTours = () => ({
+    atp: { matches: cache.get("atp-data")?.matches || [], events: cache.get("atp-data")?.events || [], players: cache.get("atp-data")?.players || [] },
+    wta: { matches: cache.get("wta-data")?.matches || [], events: cache.get("wta-data")?.events || [], players: cache.get("wta-data")?.players || [] }
+  });
+  api.openPlayer = (tour, playerId) => {
+    const switching = tour !== state.tour;
+    if (switching) window.setSiteTour(tour);
+    state.search = "";
+    if (switching) state.pendingDetail = { player: playerId };
+    else state.selectedPlayer = playerId;
+    window.navigateSitePage("network");
+    if (!state.loading) renderNetwork(filteredMatches());
+  };
+  api.openMatch = (tour, matchId) => {
+    const switching = tour !== state.tour;
+    if (switching) window.setSiteTour(tour);
+    const m = state.matches.find((x) => matchFavId(x) === matchId);
+    if (m) {
+      state.search = "";
+      if (switching) state.pendingDetail = { player: m.w };
+      else state.selectedPlayer = m.w;
+    }
+    window.navigateSitePage("network");
+    if (!state.loading) renderNetwork(filteredMatches());
+  };
+  api.openEvent = (tour, eventId) => {
+    // 赛事 ID 自带巡回赛前缀（atp:/wta:），与目录一致
+    const wanted = eventId.startsWith("atp:") ? "atp" : eventId.startsWith("wta:") ? "wta" : tour;
+    const switching = wanted !== state.tour;
+    if (switching) window.setSiteTour(wanted);
+    window.navigateSitePage("map");
+    if (state.loading) state.pendingDetail = { event: eventId };
+    else openEventInMap(eventId);
+  };
+}
+
+/** 选中城市并把视图移过去（详情跳转与刷新恢复共用）。使用与目录一致的 cityKey。 */
+function openCityInMap(key) {
+  const city = state.cities.get(key);
+  if (!city) return false;
+  state.selectedCity = key;
+  state.focusedCity = key;
+  if (PT() && PT().recordExploreCity) PT().recordExploreCity(key);
+  const [x, y] = project(city.lon, city.lat);
+  state.mapZoom = Math.max(state.mapZoom, 3.4);
+  state.mapCenter = { x, y };
+  return true;
 }
 
 document.addEventListener("DOMContentLoaded", init);
