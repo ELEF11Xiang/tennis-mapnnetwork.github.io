@@ -400,14 +400,14 @@ setTimeout(async () => {
   P._submitAnswer(3, todayQ[3].answer);
   res = P._submitAnswer(4, todayQ[4].answer);
   evaluate(() => res.ok && res.finished === true, "五题完成后进入结果状态");
-  evaluate(() => P._data().points.balance === 100, `完成奖励 +20 且每日上限 120 生效（余额 ${P._data().points.balance}）`);
+  evaluate(() => P._data().points.balance === 80, `4/5 题答对只得基础分，不发全对奖励（余额 ${P._data().points.balance}）`);
   evaluate(() => P._data().quiz[entry.date].finished === true && P._data().quiz[entry.date].correctCount === 4, "结果记录正确（4/5）");
   evaluate(() => P._data().progress.answered === 5 && P._data().progress.correct === 4, "累计答题与正确数统计");
   res = P._submitAnswer(4, todayQ[4].answer);
   evaluate(() => !res.ok, "完成后不能再答题 / 领取积分");
   evaluate(() => P._data().achievements.some((a) => a.id === "first_serve"), "完成 Quiz 解锁 First Serve");
   evaluate(() => !P._data().achievements.some((a) => a.id === "perfect_game"), "未全对不解锁 Perfect Game");
-  evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).points.balance === 100, "积分写入 LocalStorage");
+  evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).points.balance === 80, "积分写入 LocalStorage（4/5 只累计基础分）");
   evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).quiz[entry.date].answers.length === 5, "答题进度写入 LocalStorage（刷新保留）");
 
   // 6. 连续多日答题：累计 50 题解锁 Tennis Scholar（直接写入进度数据验证成就判定）

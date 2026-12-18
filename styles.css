@@ -24,15 +24,18 @@
   --level-team: #b5764a;
   --level-legacy: #b7b3a4;
 
-  /* 全站仿宋：FangSong 提供中文字形，数字与拉丁字母回退到 Georgia / Times 保持衬线感 */
-  --font: "FangSong", "仿宋", "FangSong_GB2312", "STFangsong", "华文仿宋", "Noto Serif CJK SC", "Songti SC", Georgia, "Times New Roman", serif;
-  --mono: "FangSong", "仿宋", "STFangsong", "华文仿宋", Georgia, "Times New Roman", serif;
+  /* 中文沿用仿宋；英文优先使用 Times New Roman。 */
+  --font: "FangSong", "仿宋", "FangSong_GB2312", "STFangsong", "华文仿宋", "Noto Serif CJK SC", "Songti SC", "Times New Roman", serif;
+  --mono: "Times New Roman", "FangSong", "仿宋", "STFangsong", "华文仿宋", serif;
 
   --radius: 14px;
   --shadow: 0 18px 40px rgba(29, 33, 28, .08);
 }
 
 * { box-sizing: border-box; }
+
+/* 对含中英文的界面文字，浏览器按字形选择中文仿宋与英文 Times New Roman。 */
+:lang(en) { font-family: "Times New Roman", serif; }
 
 html { scroll-behavior: smooth; }
 

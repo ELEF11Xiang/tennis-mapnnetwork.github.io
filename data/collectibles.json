@@ -395,6 +395,3828 @@
       ],
       "answer": 0,
       "explain": "美网在纽约的 Billie Jean King 国家网球中心举行。"
+    },
+    {
+      "id": "catalog-history-02",
+      "type": "网球常识",
+      "question": "温布尔登网球锦标赛通常在哪种场地进行？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 2,
+      "explain": "温网以草地赛事著称。"
+    },
+    {
+      "id": "catalog-history-03",
+      "type": "网球常识",
+      "question": "法国网球公开赛通常在哪种场地进行？",
+      "options": [
+        "草地",
+        "红土",
+        "硬地",
+        "地毯"
+      ],
+      "answer": 1,
+      "explain": "法网在红土场地举行。"
+    },
+    {
+      "id": "catalog-history-04",
+      "type": "网球常识",
+      "question": "澳大利亚网球公开赛通常在哪个城市举办？",
+      "options": [
+        "悉尼",
+        "珀斯",
+        "墨尔本",
+        "布里斯班"
+      ],
+      "answer": 2,
+      "explain": "澳网在墨尔本公园举行。"
+    },
+    {
+      "id": "catalog-history-05",
+      "type": "网球常识",
+      "question": "网球比赛中，Love 表示多少分？",
+      "options": [
+        "15分",
+        "30分",
+        "0分",
+        "40分"
+      ],
+      "answer": 2,
+      "explain": "Love 在网球计分中表示零分。"
+    },
+    {
+      "id": "catalog-history-06",
+      "type": "网球常识",
+      "question": "网球一局中，比分达到 40 比 40 后称为什么？",
+      "options": [
+        "平分",
+        "局点",
+        "盘点",
+        "抢七"
+      ],
+      "answer": 0,
+      "explain": "40比40称为平分（Deuce）。"
+    },
+    {
+      "id": "catalog-history-07",
+      "type": "网球常识",
+      "question": "男子戴维斯杯主要是哪类网球赛事？",
+      "options": [
+        "团体赛",
+        "双打巡回赛",
+        "青少年个人赛",
+        "室内联赛"
+      ],
+      "answer": 0,
+      "explain": "戴维斯杯是男子国家队团体赛事。"
+    },
+    {
+      "id": "catalog-history-08",
+      "type": "网球常识",
+      "question": "女子比莉·简·金杯的旧称是什么？",
+      "options": [
+        "联合会杯",
+        "戴维斯杯",
+        "霍普曼杯",
+        "拉沃尔杯"
+      ],
+      "answer": 0,
+      "explain": "比莉·简·金杯此前称为联合会杯（Fed Cup）。"
+    },
+    {
+      "id": "catalog-history-09",
+      "type": "网球常识",
+      "question": "一场标准网球单打比赛中，球员站在球网的哪一侧？",
+      "options": [
+        "同一侧",
+        "对角两侧",
+        "底线外",
+        "发球区内"
+      ],
+      "answer": 1,
+      "explain": "单打双方隔网在球场两侧比赛。"
+    },
+    {
+      "id": "catalog-history-10",
+      "type": "网球常识",
+      "question": "网球比赛中，发球擦网后落入正确发球区通常判为？",
+      "options": [
+        "发球失误",
+        "重发（Let）",
+        "直接失分",
+        "换发球权"
+      ],
+      "answer": 1,
+      "explain": "擦网后仍落入正确发球区，通常重发该次发球。"
+    },
+    {
+      "id": "catalog-history-11",
+      "type": "网球常识",
+      "question": "四大满贯中，哪项赛事在日历年最早举行？",
+      "options": [
+        "法国网球公开赛",
+        "温布尔登",
+        "美国网球公开赛",
+        "澳大利亚网球公开赛"
+      ],
+      "answer": 3,
+      "explain": "澳网通常在每年一月举行，是年度首个大满贯。"
+    },
+    {
+      "id": "catalog-history-12",
+      "type": "网球常识",
+      "question": "网球比赛中的抢七通常用来决定什么？",
+      "options": [
+        "一分",
+        "一局",
+        "一盘",
+        "整场比赛"
+      ],
+      "answer": 2,
+      "explain": "抢七通常用于决定一盘的胜负。"
+    },
+    {
+      "id": "catalog-history-13",
+      "type": "网球常识",
+      "question": "红土场地相较于草地，通常令球速如何变化？",
+      "options": [
+        "更快",
+        "更慢",
+        "完全不变",
+        "无法弹跳"
+      ],
+      "answer": 1,
+      "explain": "红土通常使球速变慢、回合延长。"
+    },
+    {
+      "id": "catalog-history-14",
+      "type": "网球常识",
+      "question": "ATP 是哪个组织的缩写？",
+      "options": [
+        "职业网球联合会",
+        "国际网球联合会",
+        "女子网球协会",
+        "奥林匹克网球委员会"
+      ],
+      "answer": 0,
+      "explain": "ATP 是职业网球联合会。"
+    },
+    {
+      "id": "catalog-history-15",
+      "type": "网球常识",
+      "question": "WTA 主要负责哪一类职业网球巡回赛？",
+      "options": [
+        "男子职业巡回赛",
+        "女子职业巡回赛",
+        "青少年团体赛",
+        "混合双打世界杯"
+      ],
+      "answer": 1,
+      "explain": "WTA 负责女子职业网球巡回赛。"
+    },
+    {
+      "id": "catalog-history-16",
+      "type": "网球常识",
+      "question": "网球双打比赛每方上场几名球员？",
+      "options": [
+        "1名",
+        "2名",
+        "3名",
+        "4名"
+      ],
+      "answer": 1,
+      "explain": "双打比赛每方由两名球员组成。"
+    },
+    {
+      "id": "catalog-history-17",
+      "type": "网球常识",
+      "question": "美国网球公开赛通常在哪个城市举办？",
+      "options": [
+        "纽约",
+        "波士顿",
+        "芝加哥",
+        "洛杉矶"
+      ],
+      "answer": 0,
+      "explain": "美网在纽约举办。"
+    },
+    {
+      "id": "catalog-history-18",
+      "type": "网球常识",
+      "question": "网球一盘通常需要领先对手几局才能获胜（不考虑特殊决胜盘规则）？",
+      "options": [
+        "1局",
+        "2局",
+        "3局",
+        "4局"
+      ],
+      "answer": 1,
+      "explain": "通常需要至少领先两局。"
+    },
+    {
+      "id": "catalog-history-19",
+      "type": "网球常识",
+      "question": "网球比赛中，球落在线上通常判为？",
+      "options": [
+        "界外",
+        "界内",
+        "重赛",
+        "发球失误"
+      ],
+      "answer": 1,
+      "explain": "球触及边线即为界内。"
+    },
+    {
+      "id": "auto-city-atp:2000-339",
+      "type": "赛事地理",
+      "question": "2000 年Adelaide举办地位于哪里？",
+      "options": [
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2000 年Adelaide在 Adelaide, Australia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-339",
+      "type": "场地知识",
+      "question": "2000 年Adelaide使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Adelaide的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-339",
+      "type": "赛事级别",
+      "question": "2000 年Adelaide在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Adelaide在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-317",
+      "type": "赛事地理",
+      "question": "2000 年Amsterdam举办地位于哪里？",
+      "options": [
+        "Amsterdam, Netherlands",
+        "Adelaide, Australia",
+        "Atlanta, United States",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2000 年Amsterdam在 Amsterdam, Netherlands 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-317",
+      "type": "场地知识",
+      "question": "2000 年Amsterdam使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Amsterdam的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-317",
+      "type": "赛事级别",
+      "question": "2000 年Amsterdam在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Amsterdam在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-409",
+      "type": "赛事地理",
+      "question": "2000 年Atlanta举办地位于哪里？",
+      "options": [
+        "Atlanta, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2000 年Atlanta在 Atlanta, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-409",
+      "type": "场地知识",
+      "question": "2000 年Atlanta使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Atlanta的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-409",
+      "type": "赛事级别",
+      "question": "2000 年Atlanta在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Atlanta在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-301",
+      "type": "赛事地理",
+      "question": "2000 年Auckland举办地位于哪里？",
+      "options": [
+        "Auckland, New Zealand",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Auckland在 Auckland, New Zealand 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-301",
+      "type": "场地知识",
+      "question": "2000 年Auckland使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Auckland的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-301",
+      "type": "赛事级别",
+      "question": "2000 年Auckland在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Auckland在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-580",
+      "type": "赛事地理",
+      "question": "2000 年Australian Open举办地位于哪里？",
+      "options": [
+        "Melbourne, Australia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Australian Open在 Melbourne, Australia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-580",
+      "type": "场地知识",
+      "question": "2000 年Australian Open使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Australian Open的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-580",
+      "type": "赛事级别",
+      "question": "2000 年Australian Open在本站目录中属于哪个级别？",
+      "options": [
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Australian Open在本站赛事目录中归为大满贯。"
+    },
+    {
+      "id": "auto-city-atp:2000-425",
+      "type": "赛事地理",
+      "question": "2000 年Barcelona举办地位于哪里？",
+      "options": [
+        "Barcelona, Spain",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Barcelona在 Barcelona, Spain 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-425",
+      "type": "场地知识",
+      "question": "2000 年Barcelona使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Barcelona的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-425",
+      "type": "赛事级别",
+      "question": "2000 年Barcelona在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Barcelona在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-328",
+      "type": "赛事地理",
+      "question": "2000 年Basel举办地位于哪里？",
+      "options": [
+        "Basel, Switzerland",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Basel在 Basel, Switzerland 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-328",
+      "type": "场地知识",
+      "question": "2000 年Basel使用哪种场地？",
+      "options": [
+        "地毯",
+        "硬地",
+        "红土",
+        "草地"
+      ],
+      "answer": 0,
+      "explain": "2000 年Basel的场地记录为地毯。"
+    },
+    {
+      "id": "auto-level-atp:2000-328",
+      "type": "赛事级别",
+      "question": "2000 年Basel在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Basel在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-316",
+      "type": "赛事地理",
+      "question": "2000 年Bastad举办地位于哪里？",
+      "options": [
+        "Bastad, Sweden",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bastad在 Bastad, Sweden 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-316",
+      "type": "场地知识",
+      "question": "2000 年Bastad使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bastad的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-316",
+      "type": "赛事级别",
+      "question": "2000 年Bastad在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bastad在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-359",
+      "type": "赛事地理",
+      "question": "2000 年Bogota举办地位于哪里？",
+      "options": [
+        "Bogota, Colombia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bogota在 Bogota, Colombia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-359",
+      "type": "场地知识",
+      "question": "2000 年Bogota使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bogota的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-359",
+      "type": "赛事级别",
+      "question": "2000 年Bogota在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bogota在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-620",
+      "type": "赛事地理",
+      "question": "2000 年Brighton举办地位于哪里？",
+      "options": [
+        "Brighton, United Kingdom",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Brighton在 Brighton, United Kingdom 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-620",
+      "type": "场地知识",
+      "question": "2000 年Brighton使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Brighton的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-620",
+      "type": "赛事级别",
+      "question": "2000 年Brighton在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Brighton在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-773",
+      "type": "赛事地理",
+      "question": "2000 年Bucharest举办地位于哪里？",
+      "options": [
+        "Bucharest, Romania",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bucharest在 Bucharest, Romania 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-773",
+      "type": "场地知识",
+      "question": "2000 年Bucharest使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bucharest的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-773",
+      "type": "赛事级别",
+      "question": "2000 年Bucharest在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Bucharest在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-421",
+      "type": "赛事地理",
+      "question": "2000 年Canada Masters举办地位于哪里？",
+      "options": [
+        "Toronto, Canada",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Canada Masters在 Toronto, Canada 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-421",
+      "type": "场地知识",
+      "question": "2000 年Canada Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Canada Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-421",
+      "type": "赛事级别",
+      "question": "2000 年Canada Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Canada Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-360",
+      "type": "赛事地理",
+      "question": "2000 年Casablanca举办地位于哪里？",
+      "options": [
+        "Casablanca, Morocco",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Casablanca在 Casablanca, Morocco 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-360",
+      "type": "场地知识",
+      "question": "2000 年Casablanca使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Casablanca的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-360",
+      "type": "赛事级别",
+      "question": "2000 年Casablanca在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Casablanca在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-891",
+      "type": "赛事地理",
+      "question": "2000 年Chennai举办地位于哪里？",
+      "options": [
+        "Chennai, India",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Chennai在 Chennai, India 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-891",
+      "type": "场地知识",
+      "question": "2000 年Chennai使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Chennai的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-891",
+      "type": "赛事级别",
+      "question": "2000 年Chennai在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Chennai在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-422",
+      "type": "赛事地理",
+      "question": "2000 年Cincinnati Masters举办地位于哪里？",
+      "options": [
+        "Cincinnati, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Cincinnati Masters在 Cincinnati, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-422",
+      "type": "场地知识",
+      "question": "2000 年Cincinnati Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Cincinnati Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-422",
+      "type": "赛事级别",
+      "question": "2000 年Cincinnati Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Cincinnati Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-481",
+      "type": "赛事地理",
+      "question": "2000 年Copenhagen举办地位于哪里？",
+      "options": [
+        "Copenhagen, Denmark",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Copenhagen在 Copenhagen, Denmark 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-481",
+      "type": "场地知识",
+      "question": "2000 年Copenhagen使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Copenhagen的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-481",
+      "type": "赛事级别",
+      "question": "2000 年Copenhagen在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Copenhagen在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-499",
+      "type": "赛事地理",
+      "question": "2000 年Delray Beach举办地位于哪里？",
+      "options": [
+        "Delray Beach, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Delray Beach在 Delray Beach, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-499",
+      "type": "场地知识",
+      "question": "2000 年Delray Beach使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Delray Beach的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-499",
+      "type": "赛事级别",
+      "question": "2000 年Delray Beach在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Delray Beach在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-451",
+      "type": "赛事地理",
+      "question": "2000 年Doha举办地位于哪里？",
+      "options": [
+        "Doha, Qatar",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Doha在 Doha, Qatar 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-451",
+      "type": "场地知识",
+      "question": "2000 年Doha使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Doha的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-451",
+      "type": "赛事级别",
+      "question": "2000 年Doha在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Doha在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-495",
+      "type": "赛事地理",
+      "question": "2000 年Dubai举办地位于哪里？",
+      "options": [
+        "Dubai, United Arab Emirates",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Dubai在 Dubai, United Arab Emirates 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-495",
+      "type": "场地知识",
+      "question": "2000 年Dubai使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Dubai的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-495",
+      "type": "赛事级别",
+      "question": "2000 年Dubai在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Dubai在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-615",
+      "type": "赛事地理",
+      "question": "2000 年Dusseldorf举办地位于哪里？",
+      "options": [
+        "Dusseldorf, Germany",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Dusseldorf在 Dusseldorf, Germany 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-615",
+      "type": "场地知识",
+      "question": "2000 年Dusseldorf使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Dusseldorf的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-615",
+      "type": "赛事级别",
+      "question": "2000 年Dusseldorf在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Dusseldorf在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-468",
+      "type": "赛事地理",
+      "question": "2000 年Estoril举办地位于哪里？",
+      "options": [
+        "Estoril, Portugal",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Estoril在 Estoril, Portugal 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-468",
+      "type": "场地知识",
+      "question": "2000 年Estoril使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Estoril的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-468",
+      "type": "赛事级别",
+      "question": "2000 年Estoril在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Estoril在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-314",
+      "type": "赛事地理",
+      "question": "2000 年Gstaad举办地位于哪里？",
+      "options": [
+        "Gstaad, Switzerland",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Gstaad在 Gstaad, Switzerland 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-314",
+      "type": "场地知识",
+      "question": "2000 年Gstaad使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Gstaad的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-314",
+      "type": "赛事级别",
+      "question": "2000 年Gstaad在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Gstaad在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-500",
+      "type": "赛事地理",
+      "question": "2000 年Halle举办地位于哪里？",
+      "options": [
+        "Halle, Germany",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Halle在 Halle, Germany 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-500",
+      "type": "场地知识",
+      "question": "2000 年Halle使用哪种场地？",
+      "options": [
+        "草地",
+        "硬地",
+        "红土",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Halle的场地记录为草地。"
+    },
+    {
+      "id": "auto-level-atp:2000-500",
+      "type": "赛事级别",
+      "question": "2000 年Halle在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Halle在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-414",
+      "type": "赛事地理",
+      "question": "2000 年Hamburg Masters举办地位于哪里？",
+      "options": [
+        "Hamburg, Germany",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Hamburg Masters在 Hamburg, Germany 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-414",
+      "type": "场地知识",
+      "question": "2000 年Hamburg Masters使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Hamburg Masters的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-414",
+      "type": "赛事级别",
+      "question": "2000 年Hamburg Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Hamburg Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-336",
+      "type": "赛事地理",
+      "question": "2000 年Hong Kong举办地位于哪里？",
+      "options": [
+        "Hong Kong, Hong Kong",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Hong Kong在 Hong Kong, Hong Kong 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-336",
+      "type": "场地知识",
+      "question": "2000 年Hong Kong使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Hong Kong的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-336",
+      "type": "赛事级别",
+      "question": "2000 年Hong Kong在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Hong Kong在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-404",
+      "type": "赛事地理",
+      "question": "2000 年Indian Wells Masters举办地位于哪里？",
+      "options": [
+        "Indian Wells, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Indian Wells Masters在 Indian Wells, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-404",
+      "type": "场地知识",
+      "question": "2000 年Indian Wells Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Indian Wells Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-404",
+      "type": "赛事级别",
+      "question": "2000 年Indian Wells Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Indian Wells Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-419",
+      "type": "赛事地理",
+      "question": "2000 年Indianapolis举办地位于哪里？",
+      "options": [
+        "Indianapolis, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Indianapolis在 Indianapolis, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-419",
+      "type": "场地知识",
+      "question": "2000 年Indianapolis使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Indianapolis的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-419",
+      "type": "赛事级别",
+      "question": "2000 年Indianapolis在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Indianapolis在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-319",
+      "type": "赛事地理",
+      "question": "2000 年Kitzbuhel举办地位于哪里？",
+      "options": [
+        "Kitzbuhel, Austria",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Kitzbuhel在 Kitzbuhel, Austria 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-319",
+      "type": "场地知识",
+      "question": "2000 年Kitzbuhel使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Kitzbuhel的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-319",
+      "type": "赛事级别",
+      "question": "2000 年Kitzbuhel在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Kitzbuhel在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-408",
+      "type": "赛事地理",
+      "question": "2000 年London举办地位于哪里？",
+      "options": [
+        "London, United Kingdom",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年London在 London, United Kingdom 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-408",
+      "type": "场地知识",
+      "question": "2000 年London使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年London的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-408",
+      "type": "赛事级别",
+      "question": "2000 年London在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年London在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-423",
+      "type": "赛事地理",
+      "question": "2000 年Los Angeles举办地位于哪里？",
+      "options": [
+        "Los Angeles, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Los Angeles在 Los Angeles, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-423",
+      "type": "场地知识",
+      "question": "2000 年Los Angeles使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Los Angeles的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-423",
+      "type": "赛事级别",
+      "question": "2000 年Los Angeles在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Los Angeles在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-375",
+      "type": "赛事地理",
+      "question": "2000 年Lyon举办地位于哪里？",
+      "options": [
+        "Lyon, France",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Lyon在 Lyon, France 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-375",
+      "type": "场地知识",
+      "question": "2000 年Lyon使用哪种场地？",
+      "options": [
+        "地毯",
+        "硬地",
+        "红土",
+        "草地"
+      ],
+      "answer": 0,
+      "explain": "2000 年Lyon的场地记录为地毯。"
+    },
+    {
+      "id": "auto-level-atp:2000-375",
+      "type": "赛事级别",
+      "question": "2000 年Lyon在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Lyon在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-573",
+      "type": "赛事地理",
+      "question": "2000 年Mallorca举办地位于哪里？",
+      "options": [
+        "Calvia, Spain",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Mallorca在 Calvia, Spain 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-573",
+      "type": "场地知识",
+      "question": "2000 年Mallorca使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Mallorca的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-573",
+      "type": "赛事级别",
+      "question": "2000 年Mallorca在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Mallorca在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-496",
+      "type": "赛事地理",
+      "question": "2000 年Marseille举办地位于哪里？",
+      "options": [
+        "Marseille, France",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Marseille在 Marseille, France 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-496",
+      "type": "场地知识",
+      "question": "2000 年Marseille使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Marseille的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-496",
+      "type": "赛事级别",
+      "question": "2000 年Marseille在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Marseille在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-402",
+      "type": "赛事地理",
+      "question": "2000 年Memphis举办地位于哪里？",
+      "options": [
+        "Memphis, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Memphis在 Memphis, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-402",
+      "type": "场地知识",
+      "question": "2000 年Memphis使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Memphis的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-402",
+      "type": "赛事级别",
+      "question": "2000 年Memphis在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Memphis在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-807",
+      "type": "赛事地理",
+      "question": "2000 年Mexico City举办地位于哪里？",
+      "options": [
+        "Mexico City, Mexico",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Mexico City在 Mexico City, Mexico 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-807",
+      "type": "场地知识",
+      "question": "2000 年Mexico City使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Mexico City的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-807",
+      "type": "赛事级别",
+      "question": "2000 年Mexico City在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Mexico City在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-403",
+      "type": "赛事地理",
+      "question": "2000 年Miami Masters举办地位于哪里？",
+      "options": [
+        "Miami, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Miami Masters在 Miami, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-403",
+      "type": "场地知识",
+      "question": "2000 年Miami Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Miami Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-403",
+      "type": "赛事级别",
+      "question": "2000 年Miami Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Miami Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-410",
+      "type": "赛事地理",
+      "question": "2000 年Monte Carlo Masters举办地位于哪里？",
+      "options": [
+        "Monte Carlo, Monaco",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Monte Carlo Masters在 Monte Carlo, Monaco 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-410",
+      "type": "场地知识",
+      "question": "2000 年Monte Carlo Masters使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Monte Carlo Masters的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-410",
+      "type": "赛事级别",
+      "question": "2000 年Monte Carlo Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Monte Carlo Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-438",
+      "type": "赛事地理",
+      "question": "2000 年Moscow举办地位于哪里？",
+      "options": [
+        "Moscow, Russia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Moscow在 Moscow, Russia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-438",
+      "type": "场地知识",
+      "question": "2000 年Moscow使用哪种场地？",
+      "options": [
+        "地毯",
+        "硬地",
+        "红土",
+        "草地"
+      ],
+      "answer": 0,
+      "explain": "2000 年Moscow的场地记录为地毯。"
+    },
+    {
+      "id": "auto-level-atp:2000-438",
+      "type": "赛事级别",
+      "question": "2000 年Moscow在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Moscow在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-308",
+      "type": "赛事地理",
+      "question": "2000 年Munich举办地位于哪里？",
+      "options": [
+        "Munich, Germany",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Munich在 Munich, Germany 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-308",
+      "type": "场地知识",
+      "question": "2000 年Munich使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Munich的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-308",
+      "type": "赛事级别",
+      "question": "2000 年Munich在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Munich在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-315",
+      "type": "赛事地理",
+      "question": "2000 年Newport举办地位于哪里？",
+      "options": [
+        "Newport, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Newport在 Newport, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-315",
+      "type": "场地知识",
+      "question": "2000 年Newport使用哪种场地？",
+      "options": [
+        "草地",
+        "硬地",
+        "红土",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Newport的场地记录为草地。"
+    },
+    {
+      "id": "auto-level-atp:2000-315",
+      "type": "赛事级别",
+      "question": "2000 年Newport在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Newport在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-741",
+      "type": "赛事地理",
+      "question": "2000 年Nottingham举办地位于哪里？",
+      "options": [
+        "Nottingham, United Kingdom",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Nottingham在 Nottingham, United Kingdom 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-741",
+      "type": "场地知识",
+      "question": "2000 年Nottingham使用哪种场地？",
+      "options": [
+        "草地",
+        "硬地",
+        "红土",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Nottingham的场地记录为草地。"
+    },
+    {
+      "id": "auto-level-atp:2000-741",
+      "type": "赛事级别",
+      "question": "2000 年Nottingham在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Nottingham在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-717",
+      "type": "赛事地理",
+      "question": "2000 年Orlando举办地位于哪里？",
+      "options": [
+        "Orlando, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Orlando在 Orlando, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-717",
+      "type": "场地知识",
+      "question": "2000 年Orlando使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Orlando的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-717",
+      "type": "赛事级别",
+      "question": "2000 年Orlando在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Orlando在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-325",
+      "type": "赛事地理",
+      "question": "2000 年Palermo举办地位于哪里？",
+      "options": [
+        "Palermo, Italy",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Palermo在 Palermo, Italy 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-325",
+      "type": "场地知识",
+      "question": "2000 年Palermo使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Palermo的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-325",
+      "type": "赛事级别",
+      "question": "2000 年Palermo在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Palermo在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-352",
+      "type": "赛事地理",
+      "question": "2000 年Paris Masters举办地位于哪里？",
+      "options": [
+        "Paris, France",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Paris Masters在 Paris, France 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-352",
+      "type": "场地知识",
+      "question": "2000 年Paris Masters使用哪种场地？",
+      "options": [
+        "地毯",
+        "硬地",
+        "红土",
+        "草地"
+      ],
+      "answer": 0,
+      "explain": "2000 年Paris Masters的场地记录为地毯。"
+    },
+    {
+      "id": "auto-level-atp:2000-352",
+      "type": "赛事级别",
+      "question": "2000 年Paris Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Paris Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-311",
+      "type": "赛事地理",
+      "question": "2000 年Queen's Club举办地位于哪里？",
+      "options": [
+        "London, United Kingdom",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Queen's Club在 London, United Kingdom 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-311",
+      "type": "场地知识",
+      "question": "2000 年Queen's Club使用哪种场地？",
+      "options": [
+        "草地",
+        "硬地",
+        "红土",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Queen's Club的场地记录为草地。"
+    },
+    {
+      "id": "auto-level-atp:2000-311",
+      "type": "赛事级别",
+      "question": "2000 年Queen's Club在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Queen's Club在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-520",
+      "type": "赛事地理",
+      "question": "2000 年Roland Garros举办地位于哪里？",
+      "options": [
+        "Paris, France",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Roland Garros在 Paris, France 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-520",
+      "type": "场地知识",
+      "question": "2000 年Roland Garros使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Roland Garros的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-520",
+      "type": "赛事级别",
+      "question": "2000 年Roland Garros在本站目录中属于哪个级别？",
+      "options": [
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Roland Garros在本站赛事目录中归为大满贯。"
+    },
+    {
+      "id": "auto-city-atp:2000-416",
+      "type": "赛事地理",
+      "question": "2000 年Rome Masters举办地位于哪里？",
+      "options": [
+        "Rome, Italy",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Rome Masters在 Rome, Italy 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-416",
+      "type": "场地知识",
+      "question": "2000 年Rome Masters使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Rome Masters的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-416",
+      "type": "赛事级别",
+      "question": "2000 年Rome Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Rome Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-407",
+      "type": "赛事地理",
+      "question": "2000 年Rotterdam举办地位于哪里？",
+      "options": [
+        "Rotterdam, Netherlands",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Rotterdam在 Rotterdam, Netherlands 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-407",
+      "type": "场地知识",
+      "question": "2000 年Rotterdam使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Rotterdam的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-407",
+      "type": "赛事级别",
+      "question": "2000 年Rotterdam在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Rotterdam在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-424",
+      "type": "赛事地理",
+      "question": "2000 年San Jose举办地位于哪里？",
+      "options": [
+        "San Jose, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年San Jose在 San Jose, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-424",
+      "type": "场地知识",
+      "question": "2000 年San Jose使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年San Jose的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-424",
+      "type": "赛事级别",
+      "question": "2000 年San Jose在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年San Jose在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-475",
+      "type": "赛事地理",
+      "question": "2000 年San Marino举办地位于哪里？",
+      "options": [
+        "San Marino, San Marino",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年San Marino在 San Marino, San Marino 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-475",
+      "type": "场地知识",
+      "question": "2000 年San Marino使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年San Marino的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-475",
+      "type": "赛事级别",
+      "question": "2000 年San Marino在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年San Marino在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-505",
+      "type": "赛事地理",
+      "question": "2000 年Santiago举办地位于哪里？",
+      "options": [
+        "Santiago, Chile",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Santiago在 Santiago, Chile 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-505",
+      "type": "场地知识",
+      "question": "2000 年Santiago使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Santiago的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-505",
+      "type": "赛事级别",
+      "question": "2000 年Santiago在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Santiago在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-433",
+      "type": "赛事地理",
+      "question": "2000 年Scottsdale举办地位于哪里？",
+      "options": [
+        "Scottsdale, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Scottsdale在 Scottsdale, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-433",
+      "type": "场地知识",
+      "question": "2000 年Scottsdale使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Scottsdale的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-433",
+      "type": "赛事级别",
+      "question": "2000 年Scottsdale在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Scottsdale在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-890",
+      "type": "赛事地理",
+      "question": "2000 年Shanghai举办地位于哪里？",
+      "options": [
+        "Shanghai, China",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Shanghai在 Shanghai, China 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-890",
+      "type": "场地知识",
+      "question": "2000 年Shanghai使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Shanghai的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-890",
+      "type": "赛事级别",
+      "question": "2000 年Shanghai在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Shanghai在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-568",
+      "type": "赛事地理",
+      "question": "2000 年St. Petersburg举办地位于哪里？",
+      "options": [
+        "St. Petersburg, Russia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年St. Petersburg在 St. Petersburg, Russia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-568",
+      "type": "场地知识",
+      "question": "2000 年St. Petersburg使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年St. Petersburg的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-568",
+      "type": "赛事级别",
+      "question": "2000 年St. Petersburg在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年St. Petersburg在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-306",
+      "type": "赛事地理",
+      "question": "2000 年St. Poelten举办地位于哪里？",
+      "options": [
+        "St. Poelten, Austria",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年St. Poelten在 St. Poelten, Austria 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-306",
+      "type": "场地知识",
+      "question": "2000 年St. Poelten使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年St. Poelten的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-306",
+      "type": "赛事级别",
+      "question": "2000 年St. Poelten在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年St. Poelten在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-429",
+      "type": "赛事地理",
+      "question": "2000 年Stockholm举办地位于哪里？",
+      "options": [
+        "Stockholm, Sweden",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stockholm在 Stockholm, Sweden 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-429",
+      "type": "场地知识",
+      "question": "2000 年Stockholm使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stockholm的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-429",
+      "type": "赛事级别",
+      "question": "2000 年Stockholm在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stockholm在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-357",
+      "type": "赛事地理",
+      "question": "2000 年Stuttgart Masters举办地位于哪里？",
+      "options": [
+        "Stuttgart, Germany",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stuttgart Masters在 Stuttgart, Germany 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-357",
+      "type": "场地知识",
+      "question": "2000 年Stuttgart Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stuttgart Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-357",
+      "type": "赛事级别",
+      "question": "2000 年Stuttgart Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stuttgart Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2000-321",
+      "type": "赛事地理",
+      "question": "2000 年Stuttgart Outdoor举办地位于哪里？",
+      "options": [
+        "Stuttgart, Germany",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stuttgart Outdoor在 Stuttgart, Germany 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-321",
+      "type": "场地知识",
+      "question": "2000 年Stuttgart Outdoor使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stuttgart Outdoor的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-321",
+      "type": "赛事级别",
+      "question": "2000 年Stuttgart Outdoor在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Stuttgart Outdoor在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-338",
+      "type": "赛事地理",
+      "question": "2000 年Sydney举办地位于哪里？",
+      "options": [
+        "Sydney, Australia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Sydney在 Sydney, Australia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-338",
+      "type": "场地知识",
+      "question": "2000 年Sydney使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Sydney的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-338",
+      "type": "赛事级别",
+      "question": "2000 年Sydney在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Sydney在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-73",
+      "type": "赛事地理",
+      "question": "2000 年Tashkent举办地位于哪里？",
+      "options": [
+        "Tashkent, Uzbekistan",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Tashkent在 Tashkent, Uzbekistan 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-73",
+      "type": "场地知识",
+      "question": "2000 年Tashkent使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Tashkent的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-73",
+      "type": "赛事级别",
+      "question": "2000 年Tashkent在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Tashkent在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-329",
+      "type": "赛事地理",
+      "question": "2000 年Tokyo举办地位于哪里？",
+      "options": [
+        "Tokyo, Japan",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Tokyo在 Tokyo, Japan 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-329",
+      "type": "场地知识",
+      "question": "2000 年Tokyo使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Tokyo的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-329",
+      "type": "赛事级别",
+      "question": "2000 年Tokyo在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Tokyo在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-327",
+      "type": "赛事地理",
+      "question": "2000 年Toulouse举办地位于哪里？",
+      "options": [
+        "Toulouse, France",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Toulouse在 Toulouse, France 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-327",
+      "type": "场地知识",
+      "question": "2000 年Toulouse使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Toulouse的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-327",
+      "type": "赛事级别",
+      "question": "2000 年Toulouse在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Toulouse在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-560",
+      "type": "赛事地理",
+      "question": "2000 年US Open举办地位于哪里？",
+      "options": [
+        "New York, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年US Open在 New York, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-560",
+      "type": "场地知识",
+      "question": "2000 年US Open使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年US Open的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-560",
+      "type": "赛事级别",
+      "question": "2000 年US Open在本站目录中属于哪个级别？",
+      "options": [
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年US Open在本站赛事目录中归为大满贯。"
+    },
+    {
+      "id": "auto-city-atp:2000-439",
+      "type": "赛事地理",
+      "question": "2000 年Umag举办地位于哪里？",
+      "options": [
+        "Umag, Croatia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Umag在 Umag, Croatia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-439",
+      "type": "场地知识",
+      "question": "2000 年Umag使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Umag的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2000-439",
+      "type": "赛事级别",
+      "question": "2000 年Umag在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Umag在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2000-337",
+      "type": "赛事地理",
+      "question": "2000 年Vienna举办地位于哪里？",
+      "options": [
+        "Vienna, Austria",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Vienna在 Vienna, Austria 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-337",
+      "type": "场地知识",
+      "question": "2000 年Vienna使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Vienna的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-337",
+      "type": "赛事级别",
+      "question": "2000 年Vienna在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Vienna在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-418",
+      "type": "赛事地理",
+      "question": "2000 年Washington举办地位于哪里？",
+      "options": [
+        "Washington, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Washington在 Washington, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-418",
+      "type": "场地知识",
+      "question": "2000 年Washington使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Washington的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2000-418",
+      "type": "赛事级别",
+      "question": "2000 年Washington在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年Washington在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2000-540",
+      "type": "赛事地理",
+      "question": "2000 年Wimbledon举办地位于哪里？",
+      "options": [
+        "London, United Kingdom",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年Wimbledon在 London, United Kingdom 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-540",
+      "type": "场地知识",
+      "question": "2000 年Wimbledon使用哪种场地？",
+      "options": [
+        "草地",
+        "硬地",
+        "红土",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年Wimbledon的场地记录为草地。"
+    },
+    {
+      "id": "auto-level-atp:2000-540",
+      "type": "赛事级别",
+      "question": "2000 年Wimbledon在本站目录中属于哪个级别？",
+      "options": [
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2000 年Wimbledon在本站赛事目录中归为大满贯。"
+    },
+    {
+      "id": "auto-city-atp:2000-440",
+      "type": "赛事地理",
+      "question": "2000 年s Hertogenbosch举办地位于哪里？",
+      "options": [
+        "'s-Hertogenbosch, Netherlands",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2000 年s Hertogenbosch在 's-Hertogenbosch, Netherlands 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2000-440",
+      "type": "场地知识",
+      "question": "2000 年s Hertogenbosch使用哪种场地？",
+      "options": [
+        "草地",
+        "硬地",
+        "红土",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2000 年s Hertogenbosch的场地记录为草地。"
+    },
+    {
+      "id": "auto-level-atp:2000-440",
+      "type": "赛事级别",
+      "question": "2000 年s Hertogenbosch在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2000 年s Hertogenbosch在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-807",
+      "type": "赛事地理",
+      "question": "2001 年Acapulco举办地位于哪里？",
+      "options": [
+        "Acapulco, Mexico",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Acapulco在 Acapulco, Mexico 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-807",
+      "type": "场地知识",
+      "question": "2001 年Acapulco使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Acapulco的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-807",
+      "type": "赛事级别",
+      "question": "2001 年Acapulco在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Acapulco在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2001-339",
+      "type": "赛事地理",
+      "question": "2001 年Adelaide举办地位于哪里？",
+      "options": [
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2001 年Adelaide在 Adelaide, Australia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-339",
+      "type": "场地知识",
+      "question": "2001 年Adelaide使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Adelaide的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-339",
+      "type": "赛事级别",
+      "question": "2001 年Adelaide在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Adelaide在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2002-339",
+      "type": "赛事地理",
+      "question": "2001 年Adelaide举办地位于哪里？",
+      "options": [
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2001 年Adelaide在 Adelaide, Australia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2002-339",
+      "type": "场地知识",
+      "question": "2001 年Adelaide使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Adelaide的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2002-339",
+      "type": "赛事级别",
+      "question": "2001 年Adelaide在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Adelaide在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-317",
+      "type": "赛事地理",
+      "question": "2001 年Amsterdam举办地位于哪里？",
+      "options": [
+        "Amsterdam, Netherlands",
+        "Adelaide, Australia",
+        "Atlanta, United States",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2001 年Amsterdam在 Amsterdam, Netherlands 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-317",
+      "type": "场地知识",
+      "question": "2001 年Amsterdam使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Amsterdam的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-317",
+      "type": "赛事级别",
+      "question": "2001 年Amsterdam在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Amsterdam在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-409",
+      "type": "赛事地理",
+      "question": "2001 年Atlanta举办地位于哪里？",
+      "options": [
+        "Atlanta, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Auckland, New Zealand"
+      ],
+      "answer": 0,
+      "explain": "2001 年Atlanta在 Atlanta, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-409",
+      "type": "场地知识",
+      "question": "2001 年Atlanta使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Atlanta的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-409",
+      "type": "赛事级别",
+      "question": "2001 年Atlanta在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Atlanta在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-301",
+      "type": "赛事地理",
+      "question": "2001 年Auckland举办地位于哪里？",
+      "options": [
+        "Auckland, New Zealand",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Auckland在 Auckland, New Zealand 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-301",
+      "type": "场地知识",
+      "question": "2001 年Auckland使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Auckland的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-301",
+      "type": "赛事级别",
+      "question": "2001 年Auckland在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Auckland在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-580",
+      "type": "赛事地理",
+      "question": "2001 年Australian Open举办地位于哪里？",
+      "options": [
+        "Melbourne, Australia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Australian Open在 Melbourne, Australia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-580",
+      "type": "场地知识",
+      "question": "2001 年Australian Open使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Australian Open的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-580",
+      "type": "赛事级别",
+      "question": "2001 年Australian Open在本站目录中属于哪个级别？",
+      "options": [
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2001 年Australian Open在本站赛事目录中归为大满贯。"
+    },
+    {
+      "id": "auto-city-atp:2001-425",
+      "type": "赛事地理",
+      "question": "2001 年Barcelona举办地位于哪里？",
+      "options": [
+        "Barcelona, Spain",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Barcelona在 Barcelona, Spain 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-425",
+      "type": "场地知识",
+      "question": "2001 年Barcelona使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Barcelona的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-425",
+      "type": "赛事级别",
+      "question": "2001 年Barcelona在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Barcelona在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2001-328",
+      "type": "赛事地理",
+      "question": "2001 年Basel举办地位于哪里？",
+      "options": [
+        "Basel, Switzerland",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Basel在 Basel, Switzerland 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-328",
+      "type": "场地知识",
+      "question": "2001 年Basel使用哪种场地？",
+      "options": [
+        "地毯",
+        "硬地",
+        "红土",
+        "草地"
+      ],
+      "answer": 0,
+      "explain": "2001 年Basel的场地记录为地毯。"
+    },
+    {
+      "id": "auto-level-atp:2001-328",
+      "type": "赛事级别",
+      "question": "2001 年Basel在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Basel在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2001-316",
+      "type": "赛事地理",
+      "question": "2001 年Bastad举办地位于哪里？",
+      "options": [
+        "Bastad, Sweden",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bastad在 Bastad, Sweden 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-316",
+      "type": "场地知识",
+      "question": "2001 年Bastad使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bastad的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-316",
+      "type": "赛事级别",
+      "question": "2001 年Bastad在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bastad在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-359",
+      "type": "赛事地理",
+      "question": "2001 年Bogota举办地位于哪里？",
+      "options": [
+        "Bogota, Colombia",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bogota在 Bogota, Colombia 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-359",
+      "type": "场地知识",
+      "question": "2001 年Bogota使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bogota的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-359",
+      "type": "赛事级别",
+      "question": "2001 年Bogota在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bogota在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-773",
+      "type": "赛事地理",
+      "question": "2001 年Bucharest举办地位于哪里？",
+      "options": [
+        "Bucharest, Romania",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bucharest在 Bucharest, Romania 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-773",
+      "type": "场地知识",
+      "question": "2001 年Bucharest使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bucharest的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-773",
+      "type": "赛事级别",
+      "question": "2001 年Bucharest在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Bucharest在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-506",
+      "type": "赛事地理",
+      "question": "2001 年Buenos Aires举办地位于哪里？",
+      "options": [
+        "Buenos Aires, Argentina",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Buenos Aires在 Buenos Aires, Argentina 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-506",
+      "type": "场地知识",
+      "question": "2001 年Buenos Aires使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Buenos Aires的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-506",
+      "type": "赛事级别",
+      "question": "2001 年Buenos Aires在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Buenos Aires在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-421",
+      "type": "赛事地理",
+      "question": "2001 年Canada Masters举办地位于哪里？",
+      "options": [
+        "Montreal, Canada",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Canada Masters在 Montreal, Canada 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-421",
+      "type": "场地知识",
+      "question": "2001 年Canada Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Canada Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-421",
+      "type": "赛事级别",
+      "question": "2001 年Canada Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2001 年Canada Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2001-360",
+      "type": "赛事地理",
+      "question": "2001 年Casablanca举办地位于哪里？",
+      "options": [
+        "Casablanca, Morocco",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Casablanca在 Casablanca, Morocco 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-360",
+      "type": "场地知识",
+      "question": "2001 年Casablanca使用哪种场地？",
+      "options": [
+        "红土",
+        "硬地",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Casablanca的场地记录为红土。"
+    },
+    {
+      "id": "auto-level-atp:2001-360",
+      "type": "赛事级别",
+      "question": "2001 年Casablanca在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Casablanca在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-891",
+      "type": "赛事地理",
+      "question": "2001 年Chennai举办地位于哪里？",
+      "options": [
+        "Chennai, India",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Chennai在 Chennai, India 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-891",
+      "type": "场地知识",
+      "question": "2001 年Chennai使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Chennai的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-891",
+      "type": "赛事级别",
+      "question": "2001 年Chennai在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Chennai在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2002-891",
+      "type": "赛事地理",
+      "question": "2001 年Chennai举办地位于哪里？",
+      "options": [
+        "Chennai, India",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Chennai在 Chennai, India 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2002-891",
+      "type": "场地知识",
+      "question": "2001 年Chennai使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Chennai的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2002-891",
+      "type": "赛事级别",
+      "question": "2001 年Chennai在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Chennai在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-422",
+      "type": "赛事地理",
+      "question": "2001 年Cincinnati Masters举办地位于哪里？",
+      "options": [
+        "Cincinnati, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Cincinnati Masters在 Cincinnati, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-422",
+      "type": "场地知识",
+      "question": "2001 年Cincinnati Masters使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Cincinnati Masters的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-422",
+      "type": "赛事级别",
+      "question": "2001 年Cincinnati Masters在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 1000",
+        "大满贯",
+        "WTA 1000",
+        "ATP 500"
+      ],
+      "answer": 0,
+      "explain": "2001 年Cincinnati Masters在本站赛事目录中归为ATP 1000。"
+    },
+    {
+      "id": "auto-city-atp:2001-481",
+      "type": "赛事地理",
+      "question": "2001 年Copenhagen举办地位于哪里？",
+      "options": [
+        "Copenhagen, Denmark",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Copenhagen在 Copenhagen, Denmark 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-481",
+      "type": "场地知识",
+      "question": "2001 年Copenhagen使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Copenhagen的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-481",
+      "type": "赛事级别",
+      "question": "2001 年Copenhagen在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Copenhagen在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-533",
+      "type": "赛事地理",
+      "question": "2001 年Costa Do Sauipe举办地位于哪里？",
+      "options": [
+        "Costa do Sauipe, Brazil",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Costa Do Sauipe在 Costa do Sauipe, Brazil 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-533",
+      "type": "场地知识",
+      "question": "2001 年Costa Do Sauipe使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Costa Do Sauipe的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-533",
+      "type": "赛事级别",
+      "question": "2001 年Costa Do Sauipe在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Costa Do Sauipe在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-499",
+      "type": "赛事地理",
+      "question": "2001 年Delray Beach举办地位于哪里？",
+      "options": [
+        "Delray Beach, United States",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Delray Beach在 Delray Beach, United States 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-499",
+      "type": "场地知识",
+      "question": "2001 年Delray Beach使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Delray Beach的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-499",
+      "type": "赛事级别",
+      "question": "2001 年Delray Beach在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 250",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Delray Beach在本站赛事目录中归为ATP 250。"
+    },
+    {
+      "id": "auto-city-atp:2001-451",
+      "type": "赛事地理",
+      "question": "2001 年Doha举办地位于哪里？",
+      "options": [
+        "Doha, Qatar",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Doha在 Doha, Qatar 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-451",
+      "type": "场地知识",
+      "question": "2001 年Doha使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Doha的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-451",
+      "type": "赛事级别",
+      "question": "2001 年Doha在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Doha在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2002-451",
+      "type": "赛事地理",
+      "question": "2001 年Doha举办地位于哪里？",
+      "options": [
+        "Doha, Qatar",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Doha在 Doha, Qatar 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2002-451",
+      "type": "场地知识",
+      "question": "2001 年Doha使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Doha的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2002-451",
+      "type": "赛事级别",
+      "question": "2001 年Doha在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Doha在本站赛事目录中归为ATP 500。"
+    },
+    {
+      "id": "auto-city-atp:2001-495",
+      "type": "赛事地理",
+      "question": "2001 年Dubai举办地位于哪里？",
+      "options": [
+        "Dubai, United Arab Emirates",
+        "Adelaide, Australia",
+        "Amsterdam, Netherlands",
+        "Atlanta, United States"
+      ],
+      "answer": 0,
+      "explain": "2001 年Dubai在 Dubai, United Arab Emirates 举行。"
+    },
+    {
+      "id": "auto-surface-atp:2001-495",
+      "type": "场地知识",
+      "question": "2001 年Dubai使用哪种场地？",
+      "options": [
+        "硬地",
+        "红土",
+        "草地",
+        "地毯"
+      ],
+      "answer": 0,
+      "explain": "2001 年Dubai的场地记录为硬地。"
+    },
+    {
+      "id": "auto-level-atp:2001-495",
+      "type": "赛事级别",
+      "question": "2001 年Dubai在本站目录中属于哪个级别？",
+      "options": [
+        "ATP 500",
+        "大满贯",
+        "ATP 1000",
+        "WTA 1000"
+      ],
+      "answer": 0,
+      "explain": "2001 年Dubai在本站赛事目录中归为ATP 500。"
     }
   ]
 }

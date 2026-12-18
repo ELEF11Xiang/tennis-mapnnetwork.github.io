@@ -19,7 +19,7 @@
      profile: { nickname }
      explore: { cities: [...], rivalries: [...] } // Explorer / Rivalry Hunter 的计数依据
 
-   积分规则：每答对一题 +20；完成当日 5 题额外 +20；每日上限 120；答错不扣分。
+   积分规则：每答对一题 +20（看提示后 +15）；当日五题全对额外 +20；答错不扣分。
    商店：球员卡 Common 100 / Rare 250 / Epic 500 / Legendary 1000；赛事卡 500.
    所有界面文字与赛果一致用中文，卡片名与赛事名沿用原数据。
    ============================================================= */
@@ -106,6 +106,9 @@
 
   /* ------------------------------ 状态 ------------------------------ */
   function emptyData() {
+    const quizSeed = typeof crypto !== "undefined" && crypto.getRandomValues
+      ? Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join("")
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
     return {
       version: SAVE_VERSION,
       profile: { nickname: "" },
@@ -116,7 +119,7 @@
       cards: [],
       achievements: [],
       explore: { cities: [], rivalries: [] },
-      meta: { created: null, updated: null, playsByDay: {} },
+      meta: { created: null, updated: null, playsByDay: {}, quizSeed },
       achievementsAt: {}
     };
   }
@@ -668,7 +671,7 @@
   }
 
   function buildQuizForDate(dateKey, explicitTour) {
-    const rng = seededRandom(hash32(`quiz|${dateKey}`));
+    const rng = seededRandom(hash32(`quiz|${data.meta.quizSeed || "default"}|${dateKey}`));
     const tour = quizTourFor(dateKey, explicitTour);
     const catalogQ = catalog.quiz.filter((q) => q && q.question && Array.isArray(q.options) && Number.isInteger(q.answer));
     const dated = catalogQ.filter((q) => q.date === dateKey);
@@ -732,17 +735,26 @@
         fill(pool);
       }
     }
-    // 每日五题：每题稳定 ID，选项顺序在生成时固定
-    return picked.slice(0, QUESTIONS_PER_DAY).map((q, index) => ({
-      index,
-      id: q.id || `q-${dateKey}-${index}`,
-      type: q.type || "网球",
-      question: q.question,
-      options: q.options.map(String),
-      answer: Number(q.answer),
-      explain: q.explain || "",
-      hint: q.hint || q.explain || ""
-    }));
+    // 均衡正确选项位置：五题中 A/B/C/D 各至少出现一次，剩余一题随机。
+    const answerSlots = shuffleWithRng(rng, [0, 1, 2, 3, Math.floor(rng() * 4)]);
+    return picked.slice(0, QUESTIONS_PER_DAY).map((q, index) => {
+      const originalOptions = q.options.map(String);
+      const correct = originalOptions[Number(q.answer)];
+      const distractors = shuffleWithRng(rng, originalOptions.filter((_, i) => i !== Number(q.answer)));
+      const slot = answerSlots[index] % originalOptions.length;
+      const options = [...distractors];
+      options.splice(slot, 0, correct);
+      return {
+        index,
+        id: q.id || `q-${dateKey}-${index}`,
+        type: q.type || "网球",
+        question: q.question,
+        options,
+        answer: slot,
+        explain: q.explain || "",
+        hint: q.hint || q.explain || ""
+      };
+    });
   }
 
   function getTodayQuizState() {
@@ -803,13 +815,14 @@
       finished = true;
       entry.finished = true;
       const correctCount = entry.answers.reduce((sum, a, i) => sum + (a === questions[i].answer ? 1 : 0), 0);
-      bonus = POINTS.completeBonus;
+      // 额外奖励只给五题全部答对的挑战，不因单纯完成五题而发放。
+      bonus = correctCount === QUESTIONS_PER_DAY ? POINTS.completeBonus : 0;
       gained += bonus;
       entry.correctCount = correctCount;
       data.meta.playsByDay[dateKey] = (data.meta.playsByDay[dateKey] || 0) + 1;
       if (correctCount === questions.length) data.progress.perfectDays += 1;
     }
-    // 积分入账：单题 +20 / 完成奖励 +20 / 当日封顶 120（5×20 + 20）
+    // 积分入账：单题 +20（看提示 +15）/ 五题全对奖励 +20 / 当日最高 120
     const todayEarned = entriesForDay(dateKey).reduce((sum, l) => sum + (l.delta > 0 ? l.delta : 0), 0);
     const room = Math.max(0, POINTS.dailyCap - todayEarned);
     const credited = Math.min(gained, room);
@@ -884,43 +897,31 @@
       const ach = achievementStatus();
       const unlocked = ach.filter((a) => a.unlocked).length;
       const cardsOwned = data.cards.length;
+      const cardsCatalog = allCards();
+      const playerCardTotal = cardsCatalog.filter((c) => c.kind === "player").length;
+      const tournamentCardTotal = cardsCatalog.filter((c) => c.kind === "tournament").length;
+      const ownedPlayerCards = data.cards.filter((c) => cardCatalogEntry(c.id)?.kind === "player").length;
+      const ownedTournamentCards = data.cards.filter((c) => cardCatalogEntry(c.id)?.kind === "tournament").length;
       profile.innerHTML = `
         <div class="profile-head">
           <div class="profile-identity">
-            <p class="eyebrow">MY TENNIS / PROFILE</p>
+            <p class="eyebrow">个人档案</p>
             <p class="profile-meta">${unlocked}/${ACHIEVEMENTS.length} 枚成就 · 已兑换 ${cardsOwned} 张卡片</p>
           </div>
           <div class="profile-points" aria-live="polite">
             <span>积分余额</span>
             <strong id="profileBalance">${fmt(data.points.balance)}</strong>
-            <small>POINTS · 每日答题可得 120</small>
+            <small>积分 · 每日答题最多可得 120 分</small>
           </div>
         </div>
         <div class="profile-stats">
           <div><strong>${fmt(counts.players)}</strong><span>收藏球员</span></div>
           <div><strong>${fmt(counts.matches)}</strong><span>收藏比赛</span></div>
           <div><strong>${fmt(counts.events + counts.tournaments)}</strong><span>收藏赛事</span></div>
-          <div><strong>${fmt(data.cards.filter((c) => cardCatalogEntry(c.id)?.kind === "player").length)}</strong><span>球员卡</span></div>
-          <div><strong>${fmt(data.cards.filter((c) => cardCatalogEntry(c.id)?.kind !== "player" && cardCatalogEntry(c.id)).length)}</strong><span>赛事卡</span></div>
-          <div><strong>${fmt(unlocked)}</strong><span>成就徽章</span></div>
+          <div><strong>${fmt(ownedPlayerCards)}/${fmt(playerCardTotal)}</strong><span>球员卡</span></div>
+          <div><strong>${fmt(ownedTournamentCards)}/${fmt(tournamentCardTotal)}</strong><span>赛事卡</span></div>
+          <div><strong>${fmt(unlocked)}/${fmt(ACHIEVEMENTS.length)}</strong><span>成就徽章</span></div>
         </div>`;
-    }
-    // 最近收藏
-    const recent = $("recentFavorites");
-    if (recent) {
-      const players = [...data.favs.players].sort((a, b) => b.addedAt - a.addedAt).slice(0, 6);
-      const matches = [...data.favs.tournaments].sort((a, b) => b.addedAt - a.addedAt).slice(0, 6);
-      const playerRows = players.length
-        ? players.map((p) => `<button type="button" class="recent-row" data-pt-player="${escHtml(p.id)}">${escHtml(p.name || "球员 " + p.id)}<small>${escHtml(p.ioc || "")} · ${new Date(p.addedAt).toLocaleDateString("zh-CN")}</small></button>`).join("")
-        : '<p class="placeholder">还没有收藏球员。去「关系网络」点击球员旁的 ☆。</p>';
-      const matchRows = matches.length
-        ? matches.map((f) => `<button type="button" class="recent-row" data-pt-tournament-tab>${escHtml(f.name || f.tag || "巡回赛系列")}<small>${f.tour === "wta" ? "WTA" : "ATP"} · 收藏于 ${new Date(f.addedAt).toLocaleDateString("zh-CN")}</small></button>`).join("")
-        : '<p class="placeholder">还没有收藏巡回赛。浏览赛事系列并点击 ☆ 收藏。</p>';
-      recent.innerHTML = `
-        <div class="recent-col"><h3>最近收藏的球员</h3><div class="recent-list">${playerRows}</div></div>
-        <div class="recent-col"><h3>最近收藏的巡回赛</h3><div class="recent-list">${matchRows}</div></div>`;
-      recent.querySelectorAll("[data-pt-player]").forEach((btn) => btn.addEventListener("click", () => openPlayerDetail(btn.dataset.ptPlayer)));
-      recent.querySelectorAll("[data-pt-tournament-tab]").forEach((btn) => btn.addEventListener("click", () => document.querySelector('[data-pt-tab="tournaments"]')?.click()));
     }
     renderBadges();
     renderFavTab("players");
@@ -1034,15 +1035,19 @@
           </div>
         </article>`;
       }).join("");
-      const tournamentRows = tournamentItems.filter((t) => !query || (t.name || "").toLowerCase().includes(query)).map((t) => `\n        <article class="fav-item fav-series">
+      const tournamentRows = tournamentItems.filter((t) => !query || (t.name || "").toLowerCase().includes(query)).map((t) => {
+        const website = window.getTournamentWebsite?.(t.name || t.tag, t.tour);
+        return `\n        <article class="fav-item fav-series">
           <div class="fav-main">
             <strong>${escHtml(t.name || t.tag)} <span class="series-tag">赛事系列</span></strong>
             <small>${escHtml(t.tour.toUpperCase())} · 收藏于 ${new Date(t.addedAt).toLocaleDateString("zh-CN")}</small>
           </div>
           <div class="fav-actions">
+            ${website ? `<a class="mini-btn" href="${escHtml(website.url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(website.name || "巡回赛官方网站")}">官方网站 ↗</a>` : ""}
             <button type="button" class="mini-btn ghost" data-pt-unfav="tournament" data-pt-id="${escHtml(t.id)}">取消收藏</button>
           </div>
-        </article>`).join("");
+        </article>`;
+      }).join("");
       rows = (tournamentRows + eventRows) || emptyState("没有符合搜索条件的赛事。");
     }
     list.innerHTML = rows;
@@ -1121,7 +1126,7 @@
           <p class="quiz-lead">每天五道网球知识题：球员、比赛、赛事、网球历史与数据分析。题目由本站 ATP / WTA 数据自动生成，并按日期固定——今天无论刷新多少次都是同一组题。</p>
           <ul class="quiz-rules">
             <li><b>+20</b> 每答对一题</li>
-            <li><b>+20</b> 完成当日五题</li>
+            <li><b>+20</b> 五题全部答对奖励</li>
             <li><b>120</b> 每日最高积分</li>
             <li><b>0</b> 答错不扣分</li>
           </ul>
@@ -1141,8 +1146,13 @@
     }
     const answered = entry.answers.filter((a) => a !== null && a !== undefined).length;
     const correct = entry.answers.reduce((sum, a, i) => sum + (a === questions[i].answer ? 1 : 0), 0);
-    const earnedToday = Number(entry.earned) || (correct * POINTS.correct + (entry.finished ? POINTS.completeBonus : 0));
-    const progressBar = `<div class="quiz-progress"><span>第 ${Math.min(entry.index + 1, questions.length)} / ${questions.length} 题</span><div class="quiz-progress-track"><span style="width:${(answered / questions.length * 100).toFixed(0)}%"></span></div><span>已得 <b>${fmt(earnedToday)}</b> 分</span></div>`;
+    // entry.earned 是实际入账金额，包含看提示后的折扣；不要用答对数估算，
+    // 否则刷新或旧数据缺字段时会把提示题按 20 分显示。
+    const earnedToday = Number.isFinite(Number(entry.earned)) ? Number(entry.earned) : 0;
+    const progressLabel = entry.finished
+      ? `已答 ${answered} / ${questions.length} 题`
+      : `已答 ${answered} / ${questions.length} 题 · 当前第 ${entry.index + 1} 题`;
+    const progressBar = `<div class="quiz-progress"><span>${progressLabel}</span><div class="quiz-progress-track"><span style="width:${(answered / questions.length * 100).toFixed(0)}%"></span></div><span>已得 <b>${fmt(earnedToday)}</b> 分</span></div>`;
     if (entry.finished) {
       panel.innerHTML = `
         <section class="quiz-result card-surface">
@@ -1151,7 +1161,7 @@
           <h2>今日挑战完成</h2>
           <div class="result-headline">
             <div class="result-score"><strong>${entry.correctCount ?? correct}</strong><span>/ ${questions.length} 题答对</span></div>
-            <div class="result-points"><span>本日获得</span><strong>+${fmt(entry.pointsGained ?? (correct * POINTS.correct + POINTS.completeBonus))}</strong><small>积分已同步到个人主页</small></div>
+            <div class="result-points"><span>本日获得</span><strong>+${fmt(entry.pointsGained ?? (correct * POINTS.correct + (correct === questions.length ? POINTS.completeBonus : 0)))}</strong><small>积分已同步到个人主页</small></div>
           </div>
           <div class="quiz-review">${questions.map((q, i) => reviewBlock(q, i, entry.answers[i])).join("")}</div>
           <div class="quiz-actions">
@@ -1175,7 +1185,7 @@
         <div class="quiz-options" role="radiogroup" aria-label="选择答案">
           ${current.options.map((opt, i) => `<button type="button" class="quiz-option" data-quiz-opt="${i}"><span>${String.fromCharCode(65 + i)}</span>${escHtml(opt)}</button>`).join("")}
         </div>
-        <p class="quiz-hint">答对得 20 分；查看提示后答对得 15 分。完成五题额外 +20 分，答错不扣分。</p>
+        <p class="quiz-hint">答对得 20 分；查看提示后答对得 15 分。五题全部答对额外 +20 分；答错不扣分。</p>
         ${entry.index > 0 ? `<div class="quiz-review">${prev}</div>` : ""}
       </section>`;
     panel.querySelector("#quizHint")?.addEventListener("toggle", (event) => {
@@ -1349,9 +1359,9 @@
           </div>
           <span class="network-count" id="storeCount"></span>
         </div>
-        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">PLAYER CARDS</p><h3>球员收藏卡</h3></div></div><div class="card-grid" id="storePlayers"></div></section>
-        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">TOURNAMENT CARDS</p><h3>赛事收藏卡</h3></div></div><div class="card-grid" id="storeTournaments"></div></section>
-        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">MY CARDS</p><h3>我的卡片</h3></div></div><div class="card-grid" id="storeOwned"></div></section>`;
+        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">球员收藏卡</p><h3>球员收藏卡</h3></div></div><div class="card-grid" id="storePlayers"></div></section>
+        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">赛事收藏卡</p><h3>赛事收藏卡</h3></div></div><div class="card-grid" id="storeTournaments"></div></section>
+        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">我的卡片</p><h3>我的卡片</h3></div></div><div class="card-grid" id="storeOwned"></div></section>`;
       panel.dataset.ready = "1";
       bindStoreSearch();
       bindStoreFilters();
@@ -1532,3 +1542,4 @@
   if (typeof document !== "undefined" && document.readyState !== "loading") initOnce();
   else if (typeof window !== "undefined") window.addEventListener("DOMContentLoaded", initOnce);
 })();
+

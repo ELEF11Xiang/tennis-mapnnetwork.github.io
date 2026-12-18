@@ -50,7 +50,6 @@ const state = {
   year: "all",
   level: "map",
   surface: "all",
-  favoritesOnly: false,
   mapGroups: new Set(MAP_GROUPS.filter((g) => g.on).map((g) => g.key)),
   mapZoom: 1.12,
   mapCenter: { x: 500, y: 250 },
@@ -119,7 +118,6 @@ function syncFavButtons() { const p = PT(); if (p && p.syncFavButtons) p.syncFav
 function refreshFavViews() {
   if (state.loading) return;
   try {
-    renderMap();
     renderCityDetail();
     renderPlayerDetail(buildStats(filteredMatches()), state.selectedPlayer);
     renderUnlocated();
@@ -356,9 +354,7 @@ function mapLevelMatches(event) {
 function mapScopeMatches(event) {
   return (state.year === "all" || String(event.year) === state.year) &&
     mapLevelMatches(event) &&
-    (state.surface === "all" || event.surface === state.surface) &&
-    (!state.favoritesOnly || favOn("event", event.id) ||
-      (event.catalogue && favOn("tournament", tournamentFavId(state.tour, event.catalogue))));
+    (state.surface === "all" || event.surface === state.surface);
 }
 
 function filteredEvents() {
@@ -405,7 +401,6 @@ function syncFormControls() {
   byId("surfaceFilter").value = state.surface;
   byId("networkSearch").value = state.search;
   byId("showMinor").checked = state.mapGroups.has("250");
-  byId("showFavoritesOnly").checked = state.favoritesOnly;
   byId("edgeThreshold").value = String(state.edgeThreshold);
   byId("edgeThresholdValue").textContent = String(state.edgeThreshold);
 }
@@ -685,6 +680,12 @@ function eventWebsite(event) {
   return sites[`${event.catalogue}|${state.tour}`] || sites[event.catalogue] || null;
 }
 
+// 提供给收藏面板：按目录赛事名称及 ATP/WTA 覆盖项查找官方网站。
+if (typeof window !== "undefined") window.getTournamentWebsite = (tag, tour) => {
+  const sites = state.eventWebsites || {};
+  return sites[`${tag}|${tour}`] || sites[tag] || null;
+};
+
 function renderCityDetail() {
   const box = byId("cityDetail");
   const key = state.selectedCity;
@@ -833,11 +834,6 @@ function initMap() {
   byId("showMinor").addEventListener("change", (e) => {
     if (e.target.checked) state.mapGroups.add("250");
     else state.mapGroups.delete("250");
-    renderMap();
-    renderStats(filteredMatches(), buildStats(filteredMatches()));
-  });
-  byId("showFavoritesOnly").addEventListener("change", (e) => {
-    state.favoritesOnly = e.target.checked;
     renderMap();
     renderStats(filteredMatches(), buildStats(filteredMatches()));
   });
