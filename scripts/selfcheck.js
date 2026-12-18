@@ -188,7 +188,7 @@ const code = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
 // 把脚本内的顶层 const 提升为全局，便于自检读取状态
 const patched = code.replace(/^const (state|LEVELS|cache) =/gm, "var $1 =")
   .replace(/^const byId =/gm, "var byId =")
-  .replace(/^function (filteredEvents|selectCity|activateTour|filteredMatches|buildStats|ellipseLayout|setupPlatformBridge|openEventInMap)\b/gm, "globalThis.$1 = function $1");
+  .replace(/^function (filteredEvents|selectCity|activateTour|filteredMatches|buildStats|ellipseLayout|setupPlatformBridge|openEventInMap|openDrawViewer|closeDrawViewer|drawOf)\b/gm, "globalThis.$1 = function $1");
 vm.runInContext(patched, sandbox, { filename: "app.js" });
 vm.runInContext("init()", sandbox);
 // 平台模块在自检环境里需要注入 DOM 根；init() 是异步的（lazy 加载目录），手动触发一次
@@ -246,6 +246,68 @@ setTimeout(async () => {
   evaluate(() => doc.getElementById("statMatches").textContent === "78,882", `全部级别统计 = 78,882（实际 ${doc.getElementById("statMatches").textContent}）`);
   doc.getElementById("levelFilter").dispatch("change", { target: { value: "map" } });
 
+  /* ---- 赛事详情里的签表小图、区块收起与无照片球员「名片」（用此时已载入的 ATP 2026 澳网） ---- */
+  {
+    const cityKeyOf = (e) => [...sandbox.state.cities.values()].find((c) => c.city.toLowerCase() === String(e.city).toLowerCase() && c.country === e.country)?.key || "";
+    const ao = [...sandbox.state.events.values()].find((e) => e.name === "Australian Open" && String(e.year) === "2026" && sandbox.state.draws[e.id]);
+    if (!ao) throw new Error("自检数据里没有 2026 澳网，无法检查签表小图布局");
+    vm.runInContext(`selectCity(${JSON.stringify(cityKeyOf(ao))})`, sandbox);
+    await new Promise((r) => setTimeout(r, 60));
+    // 只取本站赛事块的 HTML（同一城市面板里还有其它届澳网，不能直接在整块 cityDetail 上断言）
+    const eventBlockHtml = () => {
+      const html = doc.getElementById("cityDetail").innerHTML;
+      const start = html.indexOf(`data-event-id="${ao.id}"`);
+      if (start < 0) return "";
+      const rest = html.slice(start);
+      // 下一个赛事块的起点（不能把本块开头的 class="city-event is-focused" 或 aria-expanded 当成下一块）
+      const next = rest.slice(10).search(/<div class="city-event[ "]/);
+      return next < 0 ? rest : rest.slice(0, next + 10);
+    };
+    const evHtml = eventBlockHtml();
+    evaluate(() => /class="event-draw-thumb"[^>]*data-draw-thumb/.test(evHtml), "赛事区块渲染签表小图（在球员卡上方）");
+    const drawIdx = evHtml.indexOf('class="event-draw-thumb"');
+    const cardsIdx = evHtml.indexOf('class="event-player-grid"');
+    evaluate(() => drawIdx >= 0 && cardsIdx > drawIdx, "签表小图排在球员卡之前");
+    evaluate(() => evHtml.includes("data-toggle-draw") && evHtml.includes("data-toggle-event-cards"),
+      "签表区块与球员卡区块各有收起/展开按钮");
+    const split = sandbox.splitEventPlayers(ao);
+    evaluate(() => split.photo.length > 0 && split.plain.length > 0 && split.photo.every((p) => sandbox.playerPhotoUrl(p.name)) && split.plain.every((p) => !sandbox.playerPhotoUrl(p.name)),
+      `球员按有无照片分开（照片卡 ${split.photo.length} 位 / 名片 ${split.plain.length} 位）`);
+    const everyone = split.photo.concat(split.plain);
+    const champ = everyone.find((p) => p.result === "冠军");
+    const runner = everyone.find((p) => p.result === "亚军");
+    evaluate(() => !!champ && champ.name === ao.champion, `成绩推算：本站冠军 = 目录冠军（${champ?.name}）`);
+    evaluate(() => !!runner && runner.name === ao.runner_up, `成绩推算：本站亚军 = 目录亚军（${runner?.name}）`);
+    const sfLoser = everyone.find((p) => p.result === "四强");
+    evaluate(() => !!sfLoser, `成绩推算：半决赛告负者记「四强」（${sfLoser?.name}）`);
+    const resultHtml = sandbox.eventResultCardHtml(split.plain[0], 0, "atp");
+    evaluate(() => resultHtml.includes("event-result-badge") && resultHtml.includes("event-result-name") && resultHtml.includes("event-result-initial"),
+      `无照片球员渲染名片（${split.plain[0]?.name} · ${split.plain[0]?.result}）`);
+    evaluate(() => !resultHtml.includes("<img"), "名片不显示照片，只显示姓名与本站成绩");
+    const photoCards = sandbox.eventPlayerCardsHtml(ao, 0);
+    const cardCount = (photoCards.match(/class="event-player-card/g) || []).length;
+    evaluate(() => cardCount === split.photo.length, `照片卡数量 = 有照片球员数（${cardCount}）`);
+    // 收起状态：签表小图 / 球员卡区块
+    vm.runInContext(`collapsedDraws.add(${JSON.stringify(ao.id)}); collapsedEventCards.add(${JSON.stringify(ao.id)}); renderCityDetail()`, sandbox);
+    const collapsedHtml = eventBlockHtml();
+    evaluate(() => /aria-expanded="false"/.test(collapsedHtml) && !collapsedHtml.includes('class="event-draw-thumb"'),
+      "收起后签表小图不渲染，按钮态为 aria-expanded=false");
+    evaluate(() => !collapsedHtml.includes("event-player-grid") && !collapsedHtml.includes("event-result-grid"),
+      "收起后球员卡与名片都不渲染");
+    vm.runInContext(`toggleCollapsed(collapsedEventCards, ${JSON.stringify(ao.id)}); renderCityDetail()`, sandbox);
+    evaluate(() => eventBlockHtml().includes("event-player-grid"), "再次点击恢复展开球员卡区块");
+    vm.runInContext(`collapsedDraws.clear(); collapsedEventCards.clear(); renderCityDetail()`, sandbox);
+    const openHtml = eventBlockHtml();
+    evaluate(() => openHtml.includes('class="event-draw-thumb"') && openHtml.includes("event-player-grid") && openHtml.includes("event-result-grid"),
+      "展开后签表小图、照片卡与名片重新出现");
+    evaluate(() => {
+      const resultCards = (openHtml.match(/class="event-result-card/g) || []).length;
+      return resultCards === split.plain.length && split.photo.length + split.plain.length === sandbox.eventPlayerList(ao, 0).length;
+    }, "名片区只含无照片球员，照片卡 + 名片 = 本站球员总数");
+    // 查看器自身在浏览器端由 browsercheck.js 覆盖（DOM 桩无法解析查看器模板里的子元素）
+    evaluate(() => typeof sandbox.openDrawViewer === "function" && !!sandbox.drawOf(ao), "签表查看器可用且本站有签表数据");
+  }
+
   await sandbox.activateTour("wta");
   evaluate(() => state.tour === "wta" && state.matches.length > 70000, `WTA 切换后赛果（${state.matches.length}）`);
   evaluate(() => doc.getElementById("mapStatus").textContent.startsWith("WTA"), "WTA 地图状态更新");
@@ -259,6 +321,10 @@ setTimeout(async () => {
       wta.some((e) => e.name === "Montreal" && e.year === 2023 && e.city === "Montreal" && e.level === "w1000");
   }, "WTA 加拿大公开赛城市和级别正确");
   evaluate(() => [...state.events.values()].some((e) => e.name === "Toronto" && e.year === 2001 && e.city === "Toronto" && e.level === "legacy"), "WTA 旧分级不会被地点目录改写");
+  // 签表清单：每个在地图上有落点、且能画出签表的赛事都有清单条目
+  evaluate(() => Object.keys(state.draws).length > 2000, `签表清单已读取（${Object.keys(state.draws).length} 站）`);
+  const drawable = [...state.events.values()].filter((e) => state.draws[e.id]);
+  evaluate(() => drawable.length > 1000 && drawable.some((e) => e.level === "slam"), `可画签表的赛事含大满贯（${drawable.length} 站）`);
   doc.getElementById("citySearch").value = "Granby";
   doc.getElementById("citySearchButton").dispatch("click");
   evaluate(() => doc.getElementById("cityDetail").innerHTML.includes("city-heading") &&
@@ -326,13 +392,11 @@ setTimeout(async () => {
   evaluate(() => !P.isFav("player", djokovic.id), "再次点击取消收藏球员");
   P.toggleFav("player", djokovic.id, { name: djokovic.name, ioc: djokovic.ioc });
 
-  // 3. 收藏按钮渲染：网络节点星标、球员档案、赛果、城市面板、未定位列表
+  // 3. 收藏按钮渲染：网络图不放星标、球员档案（侧栏）含收藏按钮、赛果、城市面板、未定位列表
   state.selectedPlayer = djokovic.id;
   vm.runInContext("renderNetwork(filteredMatches())", sandbox);
   const graphEl = doc.getElementById("networkGraph");
-  const nodeStars = graphEl.querySelectorAll(".network-star");
-  evaluate(() => nodeStars.length > 0, `网络节点渲染收藏星标（${nodeStars.length}）`);
-  evaluate(() => nodeStars.some((g) => g.classList.contains("is-active")), "已收藏球员的节点星标为激活态");
+  evaluate(() => graphEl.querySelectorAll(".network-star").length === 0, "网络节点不渲染收藏星标");
   evaluate(() => doc.getElementById("playerDetail").innerHTML.includes('data-fav="player"'), "球员档案含收藏按钮");
   evaluate(() => doc.getElementById("playerDetail").innerHTML.includes('data-fav="match"'), "球员档案最近赛果含比赛收藏按钮");
   const cityWithEvents = [...state.cities.values()].find((c) => [...state.events.values()].filter((e) => e.city === c.city && e.level === "slam").length > 0);
@@ -369,7 +433,7 @@ setTimeout(async () => {
   evaluate(() => P._data().explore.rivalries.length === 1, "同一组交手关系只计一次");
   evaluate(() => P._data().explore.rivalries[0] === [djokovic.id, rivalPlayer.id].sort().join("|"), "交手关系按双方 ID 排序去重");
 
-  // 5. 每日 Quiz：固定题目、答题计分、每日限制、刷新保留
+  // 5. 每日 Quiz：固定题目、答题记录（不计分）、每日限制、刷新保留
   const q1 = P._buildQuiz("2026-12-17", "atp");
   const q2 = P._buildQuiz("2026-12-17", "atp");
   const q3 = P._buildQuiz("2026-12-18", "atp");
@@ -385,97 +449,94 @@ setTimeout(async () => {
   const todayQ = quizStart.questions;
   // 第 1 题答对
   let res = P._submitAnswer(0, todayQ[0].answer);
-  evaluate(() => res.ok && res.correct === true && res.credited === 20, `答对一题 +20（${res.credited}）`);
-  evaluate(() => P._data().points.balance === 20, `积分余额更新为 20（${P._data().points.balance}）`);
+  evaluate(() => res.ok && res.correct === true, "答对一题：返回 correct=true");
+  evaluate(() => !("points" in P._data()), "积分数据已移除（不再有 points 字段）");
   // 第 2 题答错
   const wrong = (todayQ[1].answer + 1) % todayQ[1].options.length;
   res = P._submitAnswer(1, wrong);
-  evaluate(() => res.ok && res.correct === false && res.credited === 0, "答错不扣分");
-  evaluate(() => P._data().points.balance === 20, "答错后余额不变");
+  evaluate(() => res.ok && res.correct === false, "答错不扣分（返回 correct=false）");
   // 重复提交同一题被拒
   res = P._submitAnswer(1, wrong);
   evaluate(() => !res.ok, "同一题不能重复提交");
-  // 第 3 题答对，第 4 题答对，第 5 题答对 → 完成 3 对 2 错 = 4*20? 实际：Q1 对、Q2 错、Q3-Q5 对 = 4 对
+  // 第 3-5 题答对 → 4 对 1 错
   P._submitAnswer(2, todayQ[2].answer);
   P._submitAnswer(3, todayQ[3].answer);
   res = P._submitAnswer(4, todayQ[4].answer);
   evaluate(() => res.ok && res.finished === true, "五题完成后进入结果状态");
-  evaluate(() => P._data().points.balance === 80, `4/5 题答对只得基础分，不发全对奖励（余额 ${P._data().points.balance}）`);
   evaluate(() => P._data().quiz[entry.date].finished === true && P._data().quiz[entry.date].correctCount === 4, "结果记录正确（4/5）");
   evaluate(() => P._data().progress.answered === 5 && P._data().progress.correct === 4, "累计答题与正确数统计");
   res = P._submitAnswer(4, todayQ[4].answer);
-  evaluate(() => !res.ok, "完成后不能再答题 / 领取积分");
-  evaluate(() => P._data().achievements.some((a) => a.id === "first_serve"), "完成 Quiz 解锁 First Serve");
-  evaluate(() => !P._data().achievements.some((a) => a.id === "perfect_game"), "未全对不解锁 Perfect Game");
-  evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).points.balance === 80, "积分写入 LocalStorage（4/5 只累计基础分）");
+  evaluate(() => !res.ok, "完成后不能再答题");
+  evaluate(() => !("achievements" in P._data()) && !("cards" in P._data()), "成就徽章与我的卡片数据已移除");
+  evaluate(() => !("earned" in entry) && !("pointsGained" in entry), "答题记录不再写入得分字段");
   evaluate(() => JSON.parse(store.get("courtAndConnections.v1")).quiz[entry.date].answers.length === 5, "答题进度写入 LocalStorage（刷新保留）");
 
-  // 6. 连续多日答题：累计 50 题解锁 Tennis Scholar（直接写入进度数据验证成就判定）
-  const d2 = P._data();
-  d2.progress.correct = 50;
-  P._setData(d2);
-  evaluate(() => P._achievements().find((a) => a.id === "scholar").unlocked, "累计答对 50 题解锁 Tennis Scholar");
-
-  // 7. 收藏 10 位球员解锁 Collector
-  const players10 = [...state.players.values()].slice(0, 10);
-  for (const p of players10.slice(1)) P.toggleFav("player", p.id, { name: p.name, ioc: p.ioc });
-  evaluate(() => P._data().favs.players.length >= 10 && P._achievements().find((a) => a.id === "collector").unlocked, `收藏 10 位球员解锁 Collector（${P._data().favs.players.length}）`);
-
-  // 8. Explorer 与 Rivalry Hunter
-  const cities10 = [...state.cities.values()].slice(0, 10);
-  for (const c of cities10) P.recordExploreCity(c.key);
-  evaluate(() => P._achievements().find((a) => a.id === "explorer").unlocked, "探索 10 个城市解锁 Explorer");
-  const plist = [...state.players.values()].slice(0, 12);
-  for (let i = 0; i < 10; i += 1) P.recordRivalry(plist[i].id, plist[i + 1].id);
-  evaluate(() => P._achievements().find((a) => a.id === "rivalry_hunter").unlocked, "查看 10 组交手关系解锁 Rivalry Hunter");
-
-  // 9. Store：兑换、积分扣除、不可重复兑换、积分不足禁止
-  let d = P._data(); d.points.balance = 2000; P._setData(d);
-  const buy1 = P._redeem("pc-atp-federer");
-  evaluate(() => buy1.ok === true && P._data().points.balance === 1980, `球员卡统一扣 20 分（余额 ${P._data().points.balance}）`);
-  evaluate(() => P._data().cards.some((c) => c.id === "pc-atp-federer"), "兑换后卡片进入 My Cards");
-  const buy2 = P._redeem("pc-atp-federer");
-  evaluate(() => buy2.ok === false && /已经拥有/.test(buy2.message), "已拥有的卡片不能重复兑换");
-  const buy3 = P._redeem("tc-wimbledon");
-  evaluate(() => buy3.ok === true && P._data().points.balance === 1960, `赛事卡统一扣 20 分（余额 ${P._data().points.balance}）`);
-  const buy4 = P._redeem("pc-atp-murray");
-  evaluate(() => buy4.ok === true && P._data().points.balance === 1940, `球员卡统一扣 20 分（余额 ${P._data().points.balance}）`);
-  const buy5 = P._redeem("pc-wta-serena");
-  evaluate(() => buy5.ok === true && P._data().points.balance === 1920, "统一价格后积分足够仍可兑换");
-  evaluate(() => P._data().cards.length === 4, "已拥有卡片数为 4");
-
-  // 10. 导出 / 导入
+  // 6. 导出 / 导入
   const exported = P._export();
   const parsed = JSON.parse(exported);
-  evaluate(() => parsed.data && parsed.data.favs.players.length >= 10 && parsed.data.points.ledger.length > 0, "导出 JSON 含收藏与积分流水");
+  evaluate(() => parsed.data && parsed.data.favs.players.length >= 1, "导出 JSON 含收藏");
+  evaluate(() => !("cards" in parsed.data) && !("achievements" in parsed.data) && !("points" in parsed.data), "导出的数据不再含卡片、成就与积分字段");
   const before = P._data().favs.players.length;
   P.toggleFav("player", djokovic.id, { name: djokovic.name });
   evaluate(() => P._data().favs.players.length !== before, "导入前人为改动收藏");
   const imported = P._import(exported);
   evaluate(() => imported.ok && P._data().favs.players.length === parsed.data.favs.players.length, "导入 JSON 恢复收藏");
-  evaluate(() => P._data().points.balance === parsed.data.points.balance && P._data().cards.length === parsed.data.cards.length, "导入 JSON 恢复积分与卡片");
+  const legacy = P._import('{"favs":{"players":[]},"points":{"balance":5},"cards":[{"id":"pc-x","at":1}],"achievements":[{"id":"first_serve","at":1}]}');
+  evaluate(() => legacy.ok && !("cards" in P._data()) && !("achievements" in P._data()) && !("points" in P._data()), "旧数据里的卡片、成就与积分记录在载入时被丢弃");
   const badImport = P._import('{"foo":1}');
   evaluate(() => badImport.ok === false, "非法 JSON 被拒绝");
+  const reclaimed = P._import(exported);
+  evaluate(() => reclaimed.ok, "导入后恢复含收藏的原始数据");
 
-  // 11. My Tennis 渲染
+  // 8. My Tennis 渲染：只保留收藏（已无“我的卡片”“成就徽章”“积分”）
   doc.documentElement.dataset.page = "mytennis";
   P.render();
   const profileHtml = doc.getElementById("profileCard").innerHTML;
-  evaluate(() => profileHtml.includes("积分余额") && profileHtml.includes(new Intl.NumberFormat("zh-CN").format(P._data().points.balance)), "My Tennis 显示积分余额");
-  evaluate(() => profileHtml.includes("收藏球员") && profileHtml.includes("成就徽章"), "My Tennis 显示收藏与成就统计");
-  evaluate(() => doc.getElementById("achievementList").innerHTML.includes("First Serve"), "My Tennis 渲染成就徽章");
-  evaluate(() => doc.getElementById("myCards").innerHTML.includes("tcard"), "My Tennis 渲染 My Cards");
-  evaluate(() => doc.getElementById("pointLedger").innerHTML.includes("ledger"), "My Tennis 渲染积分流水");
-  evaluate(() => doc.getElementById("favList").innerHTML.includes("fav-item"), "My Tennis 渲染收藏列表");
-  evaluate(() => doc.getElementById("myCards").innerHTML.includes("Roger Federer"), "已兑换卡片出现在 My Cards");
+  evaluate(() => profileHtml.includes("收藏球员") && profileHtml.includes("收藏赛事") && !profileHtml.includes("成就") && !profileHtml.includes("卡片"), "My Tennis 只显示收藏统计，不再出现卡片与成就");
+  evaluate(() => !profileHtml.includes("积分") && !doc.documentElement.innerHTML.includes("ptBalance"), "My Tennis 与页面中不再出现积分内容");
+  evaluate(() => typeof P.refreshBalance === "undefined", "积分刷新接口已移除");
+  const favHtml = doc.getElementById("favList").innerHTML;
+  evaluate(() => favHtml.includes("mpc-row") && favHtml.includes("mpc-info"), "我的球员渲染为球员卡（卡片 + 右侧信息）");
+  evaluate(() => favHtml.includes("国籍") && favHtml.includes("持拍手") && favHtml.includes("出生年份") && favHtml.includes("身高") && favHtml.includes("冠军"), "球员卡右侧含基础信息（国籍 / 持拍手 / 出生年份 / 身高 / 冠军）");
+  evaluate(() => favHtml.includes("data-pt-open-player") && favHtml.includes("data-pt-unfav=\"player\""), "球员卡可进入交手网络、可取消收藏");
+  evaluate(() => !doc.getElementById("myCards").innerHTML && !doc.getElementById("achievementList").innerHTML, "My Tennis 不再渲染我的卡片与成就徽章");
+  evaluate(() => typeof P._redeem === "undefined" && typeof P._achievements === "undefined", "客户端的兑换与成就接口已移除");
 
-  // 12. Store 与 Quiz 渲染
-  doc.documentElement.dataset.page = "store";
-  P.render();
-  evaluate(() => doc.getElementById("storePlayers").innerHTML.includes("tcard") && doc.getElementById("storeTournaments").innerHTML.includes("tcard"), "Store 渲染球员卡与赛事卡");
-  evaluate(() => doc.getElementById("storePlayers").innerHTML.includes("积分"), "Store 显示兑换价格");
-  evaluate(() => doc.getElementById("storeTournaments").innerHTML.includes("Wimbledon"), "Store 含大满贯赛事卡");
-  evaluate(() => doc.getElementById("storeOwned").innerHTML.includes("Roger Federer"), "Store 的 My Cards 区块显示已拥有卡片");
+  // 8b. 「我的巡回赛」卡片下方：近两届比赛的签表缩略图（用平台暴露的 getTours / 浏览器自检覆盖渲染；这里验证数据与视图）
+  {
+    doc.documentElement.dataset.page = "mytennis";
+    evaluate(() => {
+      const t = windowStub.Platform.getTours();
+      return !!t && !!t.atp && Array.isArray(t.atp.events) && t.atp.events.length > 1000 && Object.keys(t.draws || {}).length > 2000;
+    }, "平台 getTours 提供赛事目录与签表清单");
+    // 平台侧「赛事系列 → 近两届有签表的赛事」的数据逻辑：用与页面一致的筛选规则核对
+    const tours = windowStub.Platform.getTours();
+    const picks = tours.atp.events
+      .filter((e) => String(e.catalogue || "") === "Australian Open" && Number(e.year))
+      .sort((a, b) => b.year - a.year).slice(0, 2);
+    evaluate(() => picks.length === 2 && picks[0].year === 2026 && picks[1].year === 2025, `赛事系列取最近两届（${picks.map((e) => e.year).join("、")}）`);
+    evaluate(() => picks.every((e) => !!tours.draws[e.id] && /^draws\/atp\/.+\.svg$/.test(tours.draws[e.id].file)),
+      "最近两届都有签表文件");
+    // 举办月份时段（10月初 / 中 / 末）由开赛日推算：1—10 日 = 初，11—20 日 = 中，21 日以后 = 末
+    const monthLabels = [
+      [picks[0].start, "1月中旬（2026 澳网）"], [picks[1].start, "1月中旬（2025 澳网）"],
+      ["20250825", "8月末"], ["20250630", "6月末"], ["20250101", "1月初"], ["20241210", "12月初"]
+    ].map(([start, note]) => {
+      const m = Number(String(start).slice(4, 6)); const d = Number(String(start).slice(6, 8));
+      const part = d <= 10 ? "初" : d <= 20 ? "中" : "末";
+      return { start, label: `${m}月${part}${part === "中" ? "旬" : ""}`, note };
+    });
+    evaluate(() => monthLabels.every((x) => x.label === x.note.split("（")[0]),
+      `月份时段推算正确（${monthLabels.map((x) => `${x.start.slice(4, 6)}/${x.start.slice(6, 8)}→${x.label}`).join("、")}）`);
+    // 「我的巡回赛」不显示收藏日期
+    evaluate(() => {
+      const f = JSON.parse(store.get("courtAndConnections.v1"));
+      return f.favs.tournaments.every((t) => typeof t.addedAt === "number");
+    }, "收藏记录仍保存 addedAt（仅不展示）");
+    // 页面里「我的巡回赛」卡片渲染的片段（在浏览器自检里再做端到端点击）
+  }
+
+  // 9. Quiz 渲染
   doc.documentElement.dataset.page = "quiz";
   P.render();
   const quizHtml = doc.getElementById("quizRoot").innerHTML;

@@ -1,8 +1,8 @@
 /* =============================================================
    球场之上 · 个性化平台（Personalized Tennis Platform）
    -------------------------------------------------------------
-   功能：My Tennis 个人主页与收藏 / Tennis Daily Quiz 每日挑战 /
-         Tennis Store 积分商店 / Achievements 成就徽章
+   功能：My Tennis 个人主页与收藏 / Tennis Daily Quiz 每日挑战
+   （卡片商店、积分系统、我的卡片与成就徽章已移除；球员收藏卡样式改由世界地图的赛事详情展示）
 
    数据模型（全部存 LocalStorage，不重复存储赛果本体）：
      favs: {
@@ -13,15 +13,11 @@
      }
      quiz:   { [日期]: { date, tour, index, answers[], total } }
      progress: { answered, correct, perfectDays, firstQuizDone, firstQuizDate }
-     points: { balance, ledger: [{ id, at, delta, reason, ref }] }
-     cards:  [{ id, at }]                    // 运动卡“卡架”：卡面数据在 data/collectibles.json
-     achievements: [{ id, at }]              // 徽章定义在下面的 ACHIEVEMENTS
      profile: { nickname }
-     explore: { cities: [...], rivalries: [...] } // Explorer / Rivalry Hunter 的计数依据
+     explore: { cities: [...], rivalries: [...] } // 已探索城市与交手关系计数
 
-   积分规则：每答对一题 +20（看提示后 +15）；当日五题全对额外 +20；答错不扣分。
-   商店：球员卡 Common 100 / Rare 250 / Epic 500 / Legendary 1000；赛事卡 500.
-   所有界面文字与赛果一致用中文，卡片名与赛事名沿用原数据。
+   每日答题只记录进度与答对情况，不再计分（积分系统已移除）。
+   所有界面文字与赛果一致用中文，赛事名沿用原数据。
    ============================================================= */
 (function () {
   "use strict";
@@ -31,25 +27,8 @@
   const SAVE_VERSION = 1;
   const MAX_PLAYS_PER_DAY = 1;
   const QUESTIONS_PER_DAY = 5;
-  const POINTS = { correct: 20, hintedCorrect: 15, completeBonus: 20, dailyCap: 120 };
 
-  const RARITY = {
-    common:    { label: "Common",    zh: "普通", price: 100, rank: 0, color: "#8c8a7e" },
-    rare:      { label: "Rare",      zh: "稀有", price: 250, rank: 1, color: "#3f7fbf" },
-    epic:      { label: "Epic",      zh: "史诗", price: 500, rank: 2, color: "#8c5aa8" },
-    legendary: { label: "Legendary", zh: "传奇", price: 1000, rank: 3, color: "#c2542b" }
-  };
-  const RARITY_ORDER = ["common", "rare", "epic", "legendary"];
   const SURFACE_ZH = { Hard: "硬地", Clay: "红土", Grass: "草地", Carpet: "地毯" };
-  
-  const ACHIEVEMENTS = [
-    { id: "first_serve",    name: "First Serve",    zh: "第一次发球",   desc: "完成第一次 Quiz。",                  icon: "🎾", goal: (s) => s.stats.quizDays >= 1 },
-    { id: "perfect_game",   name: "Perfect Game",   zh: "完美一局",     desc: "一天答对五道题。",                  icon: "🏆", goal: (s) => s.stats.perfectDays >= 1 },
-    { id: "scholar",        name: "Tennis Scholar", zh: "网球学者",     desc: "累计答对 50 道题。",                icon: "📚", goal: (s) => s.stats.correct >= 50, progress: (s) => Math.min(s.stats.correct, 50) },
-    { id: "collector",      name: "Collector",      zh: "收藏家",       desc: "收藏 10 位球员。",                  icon: "⭐", goal: (s) => s.favs.players.length >= 10, progress: (s) => Math.min(s.favs.players.length, 10) },
-    { id: "explorer",       name: "Explorer",       zh: "探索者",       desc: "探索 10 个不同赛事城市。",          icon: "🧭", goal: (s) => s.explore.cities.length >= 10, progress: (s) => Math.min(s.explore.cities.length, 10) },
-    { id: "rivalry_hunter", name: "Rivalry Hunter", zh: "宿敌猎手",     desc: "查看 10 组球员交手关系。",          icon: "🤝", goal: (s) => s.explore.rivalries.length >= 10, progress: (s) => Math.min(s.explore.rivalries.length, 10) }
-  ];
 
   /* ------------------------------ 工具 ------------------------------ */
   const $ = (id) => (root && root.getElementById ? root.getElementById(id) : document.getElementById(id));
@@ -61,7 +40,7 @@
   const pad2 = (n) => String(n).padStart(2, "0");
 
   function padNumber(d) { return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`; }
-  /** 本地日期的 YYYY-MM-DD。题目固定、积分不可重复领取都以它为准。 */
+  /** 本地日期的 YYYY-MM-DD；题目固定与每日一次挑战都以它为准。 */
   function localDateKey(date) { const d = date || (root && root._now ? root._now() : new Date()); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
   function dateLabelFromKey(key) { const [y, m, d] = String(key).split("-"); return `${y}-${m}-${d}`; }
 
@@ -115,12 +94,8 @@
       favs: { players: [], matches: [], events: [], tournaments: [] },
       quiz: {},
       progress: { answered: 0, correct: 0, perfectDays: 0, firstQuizDone: false },
-      points: { balance: 0, ledger: [] },
-      cards: [],
-      achievements: [],
       explore: { cities: [], rivalries: [] },
-      meta: { created: null, updated: null, playsByDay: {}, quizSeed },
-      achievementsAt: {}
+      meta: { created: null, updated: null, playsByDay: {}, quizSeed }
     };
   }
 
@@ -155,13 +130,10 @@
     base.progress.correct = Number(base.progress.correct) || 0;
     base.progress.perfectDays = Number(base.progress.perfectDays) || 0;
     base.progress.firstQuizDone = Boolean(base.progress.firstQuizDone);
-    base.points = { balance: Number(raw.points?.balance) || 0, ledger: pick(raw.points?.ledger) };
-    base.cards = pick(raw.cards).filter((x) => x && x.id).map((x) => ({ id: String(x.id), at: Number(x.at) || Date.now() }));
-    base.achievements = pick(raw.achievements).filter((x) => x && x.id).map((x) => ({ id: String(x.id), at: Number(x.at) || Date.now() }));
+    // 旧数据里的 cards / achievements / achievementsAt / points（积分与流水）已移除，这里丢弃而不保留
     base.explore = { cities: [...new Set(pick(raw.explore?.cities).map(String))], rivalries: [...new Set(pick(raw.explore?.rivalries).map(String))] };
     base.meta = { ...base.meta, ...(raw.meta && typeof raw.meta === "object" ? raw.meta : {}) };
     base.meta.playsByDay = base.meta.playsByDay && typeof base.meta.playsByDay === "object" ? base.meta.playsByDay : {};
-    base.achievementsAt = raw.achievementsAt && typeof raw.achievementsAt === "object" ? raw.achievementsAt : {};
     return base;
   }
 
@@ -187,15 +159,6 @@
       showToast("保存失败：浏览器存储不可用或已满。", "warn");
     }
   }
-
-  /* ------------------------------ 积分 ------------------------------ */
-  function addLedger(delta, reason, ref) {
-    data.points.balance = Math.max(0, (Number(data.points.balance) || 0) + delta);
-    data.points.ledger.push({ id: `l${Date.now()}${Math.floor(Math.random() * 1000)}`, at: Date.now(), delta, reason, ref: ref || "" });
-    if (data.points.ledger.length > 500) data.points.ledger = data.points.ledger.slice(-500);
-  }
-
-  function canAfford(price) { return (data.points.balance || 0) >= price; }
 
   /* ------------------------------ 收藏 ------------------------------ */
   function isFav(kind, id) {
@@ -267,55 +230,6 @@
     return true;
   }
 
-  /* ------------------------------ 成就 ------------------------------ */
-  function achievementState() {
-    return { stats: { quizDays: Object.keys(data.quiz).length, perfectDays: data.progress.perfectDays, correct: data.progress.correct }, favs: data.favs, explore: data.explore };
-  }
-  function checkAchievements(silent = false) {
-    const state = achievementState();
-    const unlocked = [];
-    for (const a of ACHIEVEMENTS) {
-      if (data.achievements.some((x) => x.id === a.id)) continue;
-      if (a.goal(state)) {
-        data.achievements.push({ id: a.id, at: Date.now() });
-        data.achievementsAt[a.id] = Date.now();
-        unlocked.push(a);
-      }
-    }
-    if (unlocked.length && !silent) showToast(`🏅 解锁成就：${unlocked.map((a) => a.name).join("、")}`, "achievement");
-    return unlocked;
-  }
-  function achievementStatus() {
-    const state = achievementState();
-    return ACHIEVEMENTS.map((a) => {
-      const unlocked = data.achievements.some((x) => x.id === a.id);
-      return { ...a, unlocked, progress: a.progress ? a.progress(state) : undefined };
-    });
-  }
-
-  /* ------------------------------ 存卡 ------------------------------ */
-  function ownsCard(cardId) { return data.cards.some((c) => c.id === cardId); }
-  function cardCatalogEntry(cardId) { return (catalog.cards || []).find((c) => c.id === cardId) || null; }
-  function cardPrice(card) {
-    return 20;
-  }
-  function redeemCard(cardId) {
-    const card = cardCatalogEntry(cardId);
-    if (!card) return { ok: false, message: "卡片不存在" };
-    if (ownsCard(cardId)) return { ok: false, message: "你已经拥有这张卡片" };
-    const price = cardPrice(card);
-    if (!canAfford(price)) return { ok: false, message: `积分不足，还差 ${fmt(price - data.points.balance)} 分` };
-    addLedger(-price, `兑换卡片：${cardNameOf(card)}`, cardId);
-    data.cards.push({ id: cardId, at: Date.now() });
-    afterChange(`兑换成功：${cardNameOf(card)}（-${fmt(price)} 积分）`);
-    return { ok: true, card, price };
-  }
-  function cardNameOf(card) {
-    if (!card) return "";
-    if (card.kind === "tournament") return card.tournament || card.name || card.id;
-    return card.name || card.id;
-  }
-
   // Internal backup hooks remain available to the project's automated self-check.
   function exportData() {
     save();
@@ -325,8 +239,8 @@
     let parsed;
     try { parsed = JSON.parse(text); } catch (_) { return { ok: false, message: "不是合法的 JSON 文件" }; }
     const raw = parsed?.data && typeof parsed.data === "object" ? parsed.data : parsed;
-    if (!raw || typeof raw !== "object" || !("favs" in raw) || !("points" in raw)) return { ok: false, message: "无法识别的个人数据" };
-    data = normalizeData(raw); save(); checkAchievements(true); renderPlatform();
+    if (!raw || typeof raw !== "object" || !("favs" in raw)) return { ok: false, message: "无法识别的个人数据" };
+    data = normalizeData(raw); save(); renderPlatform();
     return { ok: true, message: "导入成功" };
   }
 
@@ -342,8 +256,9 @@
     toastTimer = setTimeout(() => { el.classList.remove("is-visible"); el.hidden = true; }, 2600);
   }
 
-  /* ------------------------------ 目录（卡片与题目用） ------------------------------ */
+  /* ------------------------------ 目录（固定题目） ------------------------------ */
   const catalog = { cards: [], quiz: [], loaded: false, fetched: false };
+  // 球员历年最佳年终排名：key = `${tour}|${归一化姓名}`，供「我的球员」卡片显示最佳年终排名
   let yearlyTopRanks = new Map();
   const rankNameKey = (value) => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, "").replace(/[^a-zA-Z0-9]+/g, " ").trim().toLowerCase();
 
@@ -354,77 +269,22 @@
       const res = await fetch("./data/collectibles.json");
       if (res.ok) {
         const json = await res.json();
-        catalog.cards = Array.isArray(json.cards) ? json.cards : [];
         catalog.quiz = Array.isArray(json.quiz) ? json.quiz : [];
-        const [photoRes, atpRes, wtaRes] = await Promise.all([
-          fetch("./images/players/manifest.json"), fetch("./data/players_atp.json"), fetch("./data/players_wta.json")
-        ]);
-        if (photoRes.ok) {
-          const [photoManifest, atpData, wtaData] = await Promise.all([
-            photoRes.json(), atpRes.ok ? atpRes.json() : { players: [] }, wtaRes.ok ? wtaRes.json() : { players: [] }
-          ]);
-          const profileMap = new Map();
-          for (const p of atpData.players || []) profileMap.set(p.name.toLowerCase(), { ...p, tour: "atp" });
-          for (const p of wtaData.players || []) profileMap.set(p.name.toLowerCase(), { ...p, tour: "wta" });
-          const byName = new Map(catalog.cards.filter((c) => c.kind !== "tournament").map((c) => [c.name.toLowerCase(), c]));
-          for (const [slug, info] of Object.entries(photoManifest.players || {})) {
-            const name = String(info.name || "");
-            const profile = profileMap.get(name.toLowerCase());
-            const tour = profile?.tour || "atp";
-            const prior = byName.get(name.toLowerCase()) || {};
-            byName.set(name.toLowerCase(), {
-              ...prior, id: prior.id || `pc-${tour}-${slug}`, kind: "player", name, fullName: name, tour,
-              ioc: profile?.ioc || "", nationality: profile?.ioc || "", born: profile?.born || "",
-              hand: profile?.hand || "", height: profile?.height || "", titles: profile?.titles || 0,
-              finals: profile?.finals || 0, rarity: prior.rarity || "common", number: prior.number || slug.toUpperCase(),
-              image: `./${info.file || `images/players/${slug}.jpg`}`,
-              bestRank: "",
-              color: prior.color || (tour === "wta" ? "#7a3358" : "#24513f")
-            });
-          }
-          catalog.cards = [...byName.values(), ...catalog.cards.filter((c) => c.kind === "tournament")];
+      }
+      const rankRes = await fetch("./排名/all_years_top10.csv");
+      if (rankRes.ok) {
+        const lines = (await rankRes.text()).trim().split(/\r?\n/);
+        for (const line of lines.slice(1)) {
+          const [year, tour, rank, ...parts] = line.split(",");
+          const key = `${tour.toLowerCase()}|${rankNameKey(parts.join(","))}`;
+          const row = { year, rank: Number(rank), tour };
+          if (!yearlyTopRanks.has(key) || row.rank < yearlyTopRanks.get(key).rank) yearlyTopRanks.set(key, row);
         }
-        const rankRes = await fetch("./排名/all_years_top10.csv");
-        if (rankRes.ok) {
-          const lines = (await rankRes.text()).trim().split(/\r?\n/);
-          for (const line of lines.slice(1)) {
-            const [year, tour, rank, ...parts] = line.split(",");
-            const key = `${tour.toLowerCase()}|${rankNameKey(parts.join(","))}`;
-            const row = { year, rank: Number(rank), tour };
-            if (!yearlyTopRanks.has(key) || row.rank < yearlyTopRanks.get(key).rank) yearlyTopRanks.set(key, row);
-          }
-        }
-        catalog.cards = catalog.cards.map((card) => {
-          if (card.kind === "tournament") return card;
-          const record = yearlyTopRanks.get(`${String(card.tour || "").toLowerCase()}|${rankNameKey(card.fullName || card.name)}`);
-          return { ...card, bestRank: record ? `${record.year} 年终第 ${record.rank} 名` : "" };
-        });
       }
     } catch (error) {
-      // 没有 JSON 目录时退回代码内置的生成器
+      // 没有 JSON 目录时使用数据自动题
     }
     catalog.loaded = true;
-  }
-
-  /* 内置卡片兜底：与 data/collectibles.json 同构，方便用户后续自行替换 */
-  const BUILTIN_PLAYER_CARDS = [
-    { id: "pc-atp-federer", kind: "player", name: "Roger Federer", tour: "atp", ioc: "SUI", fullName: "Roger Federer", nationality: "Switzerland", born: "1981-08-08", hand: "R", height: "185", titles: 103, finals: 53, achievement: "20 座大满贯 · 8 次温网冠军", rarity: "legendary", number: "#001", serial: "ATP-2000-01", image: "", color: "#0d4f3c" },
-    { id: "pc-atp-nadal", kind: "player", name: "Rafael Nadal", tour: "atp", ioc: "ESP", fullName: "Rafael Nadal", nationality: "Spain", born: "1986-06-03", hand: "L", height: "185", titles: 92, finals: 39, achievement: "22 座大满贯 · 14 次法网冠军", rarity: "legendary", number: "#002", serial: "ATP-2000-02", image: "", color: "#8a3b1e" },
-    { id: "pc-atp-djokovic", kind: "player", name: "Novak Djokovic", tour: "atp", ioc: "SRB", fullName: "Novak Djokovic", nationality: "Serbia", born: "1987-05-22", hand: "R", height: "188", titles: 100, finals: 44, achievement: "24 座大满贯 · 最长世界第一", rarity: "legendary", number: "#003", serial: "ATP-2000-03", image: "", color: "#1f3b63" },
-    { id: "pc-atp-murray", kind: "player", name: "Andy Murray", tour: "atp", ioc: "GBR", fullName: "Andy Murray", nationality: "United Kingdom", born: "1987-05-15", hand: "R", height: "191", titles: 46, finals: 25, achievement: "3 座大满贯 · 2 枚奥运金牌", rarity: "epic", number: "#010", serial: "ATP-2000-10", image: "", color: "#2f4858" },
-    { id: "pc-atp-borg", kind: "player", name: "Bjorn Borg", tour: "atp", ioc: "SWE", fullName: "Bjorn Borg", nationality: "Sweden", born: "1956-06-06", hand: "R", height: "180", titles: 0, finals: 0, achievement: "6 座法网 · 5 连霸温网", rarity: "legendary", number: "#004", serial: "ATP-1970-04", image: "", color: "#3b3a56" },
-    { id: "pc-wta-serena", kind: "player", name: "Serena Williams", tour: "wta", ioc: "USA", fullName: "Serena Williams", nationality: "United States", born: "1981-09-26", hand: "R", height: "175", titles: 67, finals: 24, achievement: "23 座大满贯 · 4 次奥运金牌", rarity: "legendary", number: "#101", serial: "WTA-2000-01", image: "", color: "#5b2a41" },
-    { id: "pc-wta-henin", kind: "player", name: "Justine Henin", tour: "wta", ioc: "BEL", fullName: "Justine Henin", nationality: "Belgium", born: "1982-06-01", hand: "R", height: "167", titles: 0, finals: 0, achievement: "7 座大满贯 · 单反传奇", rarity: "epic", number: "#110", serial: "WTA-2000-10", image: "", color: "#6a4a2f" },
-    { id: "pc-wta-clijsters", kind: "player", name: "Kim Clijsters", tour: "wta", ioc: "BEL", fullName: "Kim Clijsters", nationality: "Belgium", born: "1983-06-08", hand: "R", height: "175", titles: 0, finals: 0, achievement: "4 座大满贯 · 3 次美网", rarity: "epic", number: "#111", serial: "WTA-2000-11", image: "", color: "#31586a" }
-  ];
-  const BUILTIN_TOURNAMENT_CARDS = [
-    { id: "tc-wimbledon", kind: "tournament", tournament: "Wimbledon", name: "温布尔登", city: "London", country: "United Kingdom", surface: "Grass", founded: 1877, venue: "All England Club", weeks: 2, info: "草地上最古老的大满贯，全白着装传统。", rarity: "epic", number: "TC-01", image: "", color: "#2f5d3a" },
-    { id: "tc-roland-garros", kind: "tournament", tournament: "Roland-Garros", name: "法国网球公开赛", city: "Paris", country: "France", surface: "Clay", founded: 1891, venue: "Stade Roland-Garros", weeks: 2, info: "唯一的红土大满贯，慢速多拍拉锯。", rarity: "epic", number: "TC-02", image: "", color: "#8a3b1e" },
-    { id: "tc-us-open", kind: "tournament", tournament: "US Open", name: "美国网球公开赛", city: "New York", country: "United States", surface: "Hard", founded: 1881, venue: "USTA Billie Jean King National Tennis Center", weeks: 2, info: "硬地大满贯，纽约夜色下的喧嚣。", rarity: "epic", number: "TC-03", image: "", color: "#1f3b63" },
-    { id: "tc-australian-open", kind: "tournament", tournament: "Australian Open", name: "澳大利亚网球公开赛", city: "Melbourne", country: "Australia", surface: "Hard", founded: 1905, venue: "Melbourne Park", weeks: 2, info: "每年揭幕的大满贯，南半球盛夏硬地。", rarity: "epic", number: "TC-04", image: "", color: "#2b4f7a" }
-  ];
-  function allCards() {
-    return catalog.cards.length ? catalog.cards : [...BUILTIN_PLAYER_CARDS, ...BUILTIN_TOURNAMENT_CARDS];
   }
 
   /* =============================================================
@@ -802,45 +662,20 @@
     if (!q) return { ok: false, message: "题目不存在" };
     entry.answers[questionIndex] = Number(optionIndex);
     data.progress.answered += 1;
-    const baseEarned = Number(entry.earned) || 0; // 本日已累计获得（逐题入账）
-    let gained = 0;
-    if (Number(optionIndex) === q.answer) {
-      data.progress.correct += 1;
-      gained += entry.hintsUsed?.[questionIndex] ? POINTS.hintedCorrect : POINTS.correct;
-    }
+    if (Number(optionIndex) === q.answer) data.progress.correct += 1;
     entry.index = Math.min(questionIndex + 1, questions.length);
-    let bonus = 0;
     let finished = false;
     if (entry.index >= questions.length) {
       finished = true;
       entry.finished = true;
       const correctCount = entry.answers.reduce((sum, a, i) => sum + (a === questions[i].answer ? 1 : 0), 0);
-      // 额外奖励只给五题全部答对的挑战，不因单纯完成五题而发放。
-      bonus = correctCount === QUESTIONS_PER_DAY ? POINTS.completeBonus : 0;
-      gained += bonus;
       entry.correctCount = correctCount;
       data.meta.playsByDay[dateKey] = (data.meta.playsByDay[dateKey] || 0) + 1;
       if (correctCount === questions.length) data.progress.perfectDays += 1;
     }
-    // 积分入账：单题 +20（看提示 +15）/ 五题全对奖励 +20 / 当日最高 120
-    const todayEarned = entriesForDay(dateKey).reduce((sum, l) => sum + (l.delta > 0 ? l.delta : 0), 0);
-    const room = Math.max(0, POINTS.dailyCap - todayEarned);
-    const credited = Math.min(gained, room);
-    if (credited > 0) addLedger(credited, finished ? `每日挑战完成（${entry.correctCount} 题正确）` : "每日挑战答对一题", dateKey);
-    entry.earned = baseEarned + credited;
-    if (finished) {
-      entry.pointsGained = entry.earned;
-      data.progress.firstQuizDone = true;
-    }
+    if (finished) data.progress.firstQuizDone = true;
     afterChange(finished ? `挑战完成！答对 ${entry.correctCount} / ${entry.total} 题` : "");
-    return { ok: true, correct: Number(optionIndex) === q.answer, answer: q.answer, explain: q.explain, finished, credited, bonus, correctCount: entry.correctCount, gained: entry.earned };
-  }
-
-  function entriesForDay(dateKey) {
-    const day = new Date(`${dateKey}T00:00:00`);
-    const start = day.getTime();
-    const end = start + 24 * 3600 * 1000;
-    return data.points.ledger.filter((l) => l.at >= start && l.at < end);
+    return { ok: true, correct: Number(optionIndex) === q.answer, answer: q.answer, explain: q.explain, finished, correctCount: entry.correctCount };
   }
 
   function quizHistory() {
@@ -880,6 +715,62 @@
     return map;
   }
 
+  /** 某赛事系列最近的 N 届赛事（按年份倒序，取最近的 N 个年份；年份缺失的赛事忽略）。 */
+  function recentTournamentEvents(tour, tag, count = 2) {
+    const events = allToursData()[tour]?.events || [];
+    const wanted = String(tag || "");
+    if (!wanted) return [];
+    const byYear = new Map();
+    for (const e of events) {
+      if (String(e.catalogue || "") !== wanted) continue;
+      const y = Number(e.year) || 0;
+      if (y && !byYear.has(y)) byYear.set(y, e);
+    }
+    return [...byYear.entries()].sort((a, b) => b[0] - a[0]).slice(0, count).map(([, e]) => e);
+  }
+
+  /** 某届赛事大致举办的月份与时段（按开赛日 start 推算）：如 2026-01-19 →「1月中旬」，2025-06-30 →「6月末」。
+   *  1—10 日 = 初；11—20 日 = 中；21 日以后 = 末。供「我的巡回赛」的签表卡片显示（不再显示收藏日期）。 */
+  function eventMonthLabel(e) {
+    const start = String((e && e.start) || "");
+    if (!/^\d{8}$/.test(start)) return "";
+    const month = Number(start.slice(4, 6));
+    const day = Number(start.slice(6, 8));
+    if (!month || !day) return "";
+    const part = day <= 10 ? "初" : day <= 20 ? "中" : "末";
+    return `${month}月${part}`;
+  }
+
+  /** 「我的巡回赛」卡片下方：最近两届比赛的单打签表缩略图（点缩略图打开全站签表查看器；没有签表时给出说明）。
+   *  说明文字放在签表图片正下方（不压在图片上）：年份 + 举办月份时段 + 赛事 + 签位数 + 冠军，不写收藏时间。 */
+  function recentDrawsHtml(t) {
+    const tag = t.tag || t.name || "";
+    const tour = t.tour === "wta" ? "wta" : "atp";
+    const draws = allToursData().draws || {};
+    const events = recentTournamentEvents(tour, tag, 2);
+    const title = `近两届签表${events.length ? `（${events.map((e) => e.year).join("、")}）` : ""}`;
+    let cards = "";
+    if (!events.length) {
+      cards = `<p class="fseries-draws-empty">数据载入后会显示该赛事系列最近两届的单打签表。</p>`;
+    } else {
+      cards = events.map((e) => {
+        const d = draws[e.id];
+        const when = eventMonthLabel(e);
+        if (!d) return `<div class="fseries-draw fseries-draw--none"><strong>${escHtml(e.year)}${when ? ` · ${escHtml(when)}` : ""} ${escHtml(e.name)}</strong><span>暂无签表</span></div>`;
+        const file = `./${String(d.file).replace(/^\.?\//, "")}`;
+        const alt = `${e.year} ${when ? `${when} ` : ""}${e.name} 单打签表小图`;
+        return `<figure class="fseries-fig">
+          <button type="button" class="fseries-draw" data-pt-draw-open="${escHtml(e.id)}" data-pt-month="${escHtml(when)}" title="点击查看 ${escHtml(e.year)} ${escHtml(e.name)} 单打签表大图" aria-label="查看 ${escHtml(e.year)} ${escHtml(e.name)} 单打签表大图">
+            <img src="${escHtml(file)}" alt="${escHtml(alt)}" loading="lazy">
+            <span class="fseries-draw-zoom" aria-hidden="true">点击放大 ⤢</span>
+          </button>
+          <figcaption class="fseries-draw-cap"><b>${escHtml(e.year)}</b>${when ? ` · ${escHtml(when)}` : ""} · ${escHtml(e.name)}${d.size ? ` · ${d.size}签` : ""}${e.champion ? ` · 冠军 ${escHtml(e.champion)}` : ""}</figcaption>
+        </figure>`;
+      }).join("");
+    }
+    return `<div class="fseries-draws"><p class="fseries-draws-title">${escHtml(title)}</p><div class="fseries-draw-grid">${cards}</div></div>`;
+  }
+
   function playerPhoto(profile) {
     if (profile && profile.photo) return profile.photo;
     return "";
@@ -889,61 +780,24 @@
   }
 
   function renderMyTennis() {
-    // 各区块通过具体 id 访问（profileCard / favList / myCards …）；只有页面节存在时才渲染
+    // 各区块通过具体 id 访问（profileCard / favList …）；只有页面节存在时才渲染
     if (!Q(".page-mytennis") && !$("profileCard")) return;
     const profile = $("profileCard");
     if (profile) {
       const counts = favCounts();
-      const ach = achievementStatus();
-      const unlocked = ach.filter((a) => a.unlocked).length;
-      const cardsOwned = data.cards.length;
-      const cardsCatalog = allCards();
-      const playerCardTotal = cardsCatalog.filter((c) => c.kind === "player").length;
-      const tournamentCardTotal = cardsCatalog.filter((c) => c.kind === "tournament").length;
-      const ownedPlayerCards = data.cards.filter((c) => cardCatalogEntry(c.id)?.kind === "player").length;
-      const ownedTournamentCards = data.cards.filter((c) => cardCatalogEntry(c.id)?.kind === "tournament").length;
       profile.innerHTML = `
         <div class="profile-head">
           <div class="profile-identity">
             <p class="eyebrow">个人档案</p>
-            <p class="profile-meta">${unlocked}/${ACHIEVEMENTS.length} 枚成就 · 已兑换 ${cardsOwned} 张卡片</p>
-          </div>
-          <div class="profile-points" aria-live="polite">
-            <span>积分余额</span>
-            <strong id="profileBalance">${fmt(data.points.balance)}</strong>
-            <small>积分 · 每日答题最多可得 120 分</small>
           </div>
         </div>
         <div class="profile-stats">
           <div><strong>${fmt(counts.players)}</strong><span>收藏球员</span></div>
           <div><strong>${fmt(counts.matches)}</strong><span>收藏比赛</span></div>
           <div><strong>${fmt(counts.events + counts.tournaments)}</strong><span>收藏赛事</span></div>
-          <div><strong>${fmt(ownedPlayerCards)}/${fmt(playerCardTotal)}</strong><span>球员卡</span></div>
-          <div><strong>${fmt(ownedTournamentCards)}/${fmt(tournamentCardTotal)}</strong><span>赛事卡</span></div>
-          <div><strong>${fmt(unlocked)}/${fmt(ACHIEVEMENTS.length)}</strong><span>成就徽章</span></div>
         </div>`;
     }
-    renderBadges();
     renderFavTab("players");
-    renderMyCards();
-    renderLedger();
-  }
-
-  function renderBadges() {
-    const box = $("achievementList");
-    if (!box) return;
-    const list = achievementStatus();
-    box.innerHTML = list.map((a) => {
-      const pct = a.progress !== undefined && a.goal ? Math.min(100, Math.round((a.progress / a.progressMax || 0) * 100)) : 0;
-      return `<div class="ach-card${a.unlocked ? " is-unlocked" : ""}">
-        <span class="ach-icon" aria-hidden="true">${a.icon}</span>
-        <div class="ach-body">
-          <strong>${escHtml(a.name)}</strong>
-          <small>${escHtml(a.desc)}${a.unlocked ? ` · ${new Date(data.achievements.find((x) => x.id === a.id)?.at || 0).toLocaleDateString("zh-CN")} 解锁` : ""}</small>
-        </div>
-        <span class="ach-state">${a.unlocked ? "已解锁" : "未解锁"}</span>
-      </div>`;
-    }).join("");
   }
 
   function renderFavTab(kind) {
@@ -960,28 +814,21 @@
       b.setAttribute("aria-selected", String(b.dataset.ptTab === tab));
     });
     const emptyState = (text) => `<p class="fav-empty">${text}</p>`;
+    // 「我的球员」用球员卡卡片墙；其余分类仍是列表，所以切回列表时要清掉卡片墙的类名
+    list.classList.toggle("fav-list--cards", tab === "players");
     let rows = "";
     if (tab === "players") {
-      if (!counts.players) { list.innerHTML = emptyState("还没有收藏任何球员。进入「关系网络」，点击球员节点或球员档案里的 ☆ 即可收藏。"); return; }
+      if (!counts.players) { list.innerHTML = emptyState("还没有收藏任何球员。进入「关系网络」，点击球员节点后在右侧球员档案里点击 ☆ 收藏；也可以在世界地图的球员卡角落点 ☆。"); return; }
       let items = [...data.favs.players].sort((a, b) => b.addedAt - a.addedAt);
       const idx = buildPlayerIndex();
       if (query) items = items.filter((p) => (p.name || "").toLowerCase().includes(query) || (p.ioc || "").toLowerCase().includes(query));
-      rows = items.map((p) => {
-        const full = idx.get(`atp|${p.id}`) || idx.get(`wta|${p.id}`) || {};
-        const ioc = p.ioc || full.ioc || "";
-        return `<article class="fav-item">
-          ${avatarOf(p.name || full.name, ioc)}
-          <div class="fav-main">
-            <strong>${escHtml(p.name || full.name || "球员 " + p.id)}</strong>
-            <small>${escHtml(ioc || "国籍未知")}${full.hand ? ` · ${full.hand === "L" ? "左手" : "右手"}持拍` : ""}${full.born ? ` · ${String(full.born).slice(0, 4)} 年生` : ""}${full.titles ? ` · 冠军 ${fmt(full.titles)}` : ""}</small>
-            <small>收藏于 ${new Date(p.addedAt).toLocaleDateString("zh-CN")}</small>
-          </div>
-          <div class="fav-actions">
-            <button type="button" class="mini-btn" data-pt-open-player="${escHtml(p.id)}">查看详情</button>
-            <button type="button" class="mini-btn ghost" data-pt-unfav="player" data-pt-id="${escHtml(p.id)}">取消收藏</button>
-          </div>
-        </article>`;
-      }).join("") || emptyState("没有符合搜索条件的球员。");
+      rows = items.length ? myFavPlayerCardsHtml(items, idx) : emptyState("没有符合搜索条件的球员。");
+      list.innerHTML = rows;
+      list.querySelectorAll("[data-pt-unfav]").forEach((btn) => btn.addEventListener("click", () => {
+        toggleFav(btn.dataset.ptUnfav, btn.dataset.ptId, {});
+        renderPlatform();
+      }));
+      return;
     } else if (tab === "matches") {
       if (!counts.matches) { list.innerHTML = emptyState("还没有收藏比赛。在球员档案的「最近赛果」、关系网络的边提示或城市面板里点击 ☆ 即可收藏。"); return; }
       let items = [...data.favs.matches].sort((a, b) => b.addedAt - a.addedAt);
@@ -1015,7 +862,7 @@
           return `<article class="fav-item">
             <div class="fav-main">
               <strong>${escHtml(f.name || "赛事")}${f.year ? ` ${escHtml(f.year)}` : ""}</strong>
-              <small>${f.tour === "wta" ? "WTA" : "ATP"} · 赛事数据未载入或不在目录中 · 收藏于 ${new Date(f.addedAt).toLocaleDateString("zh-CN")}</small>
+              <small>${f.tour === "wta" ? "WTA" : "ATP"} · 赛事数据未载入或不在目录中</small>
             </div>
             <div class="fav-actions">
               <button type="button" class="mini-btn" data-pt-open-event="${escHtml(f.id)}" data-pt-tour="${escHtml(f.tour || (f.id.startsWith("wta:") ? "wta" : "atp"))}">查看详情</button>
@@ -1027,7 +874,7 @@
           <div class="fav-main">
             <strong>${escHtml(e.name)} ${escHtml(e.year)}</strong>
             <small>${escHtml(e.city || "未定位")}${e.country ? `, ${escHtml(e.country)}` : ""} · ${escHtml(levelZh(e.level))} · ${escHtml(surfaceZh(e.surface) || "场地未知")} · ${fmt(e.matches)} 场</small>
-            <small>${e.champion ? `冠军 ${escHtml(e.champion)}${e.final_score ? `（${escHtml(e.final_score)}）` : ""}` : "未收录决赛记录"} · 收藏于 ${new Date(f.addedAt).toLocaleDateString("zh-CN")}</small>
+            <small>${e.champion ? `冠军 ${escHtml(e.champion)}${e.final_score ? `（${escHtml(e.final_score)}）` : ""}` : "未收录决赛记录"}</small>
           </div>
           <div class="fav-actions">
             <button type="button" class="mini-btn" data-pt-open-event="${escHtml(f.id)}" data-pt-tour="${escHtml(e.id.startsWith("wta:") ? "wta" : "atp")}">查看详情</button>
@@ -1037,15 +884,17 @@
       }).join("");
       const tournamentRows = tournamentItems.filter((t) => !query || (t.name || "").toLowerCase().includes(query)).map((t) => {
         const website = window.getTournamentWebsite?.(t.name || t.tag, t.tour);
+        const drawHtml = recentDrawsHtml(t);
         return `\n        <article class="fav-item fav-series">
           <div class="fav-main">
             <strong>${escHtml(t.name || t.tag)} <span class="series-tag">赛事系列</span></strong>
-            <small>${escHtml(t.tour.toUpperCase())} · 收藏于 ${new Date(t.addedAt).toLocaleDateString("zh-CN")}</small>
+            <small>${escHtml(t.tour.toUpperCase())} · 每届举办月份见下方签表（近两届）</small>
           </div>
           <div class="fav-actions">
             ${website ? `<a class="mini-btn" href="${escHtml(website.url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(website.name || "巡回赛官方网站")}">官方网站 ↗</a>` : ""}
             <button type="button" class="mini-btn ghost" data-pt-unfav="tournament" data-pt-id="${escHtml(t.id)}">取消收藏</button>
           </div>
+          ${drawHtml}
         </article>`;
       }).join("");
       rows = (tournamentRows + eventRows) || emptyState("没有符合搜索条件的赛事。");
@@ -1054,45 +903,91 @@
     bindFavActions(list);
   }
 
+  /* 「我的球员」卡片墙：与世界地图赛事详情里的彩色球员卡同一版式（深色卡面 + 描边相框），
+     每张卡右侧直接展开该球员的基础信息；整张卡仍可点击进入该球员的交手网络。 */
+  const MY_FAV_CARD_THEMES = ["sage", "plum"];
+  /** 球员照片路径（与地图球员卡同一来源：images/players/manifest.json 的 file），找不到时按姓名生成 slug 兜底。 */
+  function photoOf(name) {
+    const photos = allToursData().photos || {};
+    const key = rankNameKey(name);
+    if (photos[key]) return `./${photos[key]}`;
+    const slug = String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return slug ? `./images/players/${slug}.jpg` : "";
+  }
+  /** 与地图球员卡一致的姓名首字母占位（img 识别加载失败时退回它）。 */
+  function initialOf(name) {
+    const text = String(name || "").trim();
+    return text ? text.slice(0, 1).toUpperCase() : "?";
+  }
+  /** 找出该球员在赛果数据里真正出场的巡回赛（ATP 优先），找不到则退回「全部巡回赛」按 ID 首匹配。 */
+  function toursOfPlayer(playerId) {
+    const tours = allToursData();
+    const has = (t) => (tours[t]?.matches || []).some((m) => m.w === playerId || m.l === playerId);
+    return ["atp", "wta"].filter(has);
+  }
+  function myFavPlayerCardsHtml(items, idx) {
+    return `<div class="mpc-grid">${items.map((p, i) => {
+      const activeTours = toursOfPlayer(p.id);
+      const entries = [["atp", idx.get(`atp|${p.id}`)], ["wta", idx.get(`wta|${p.id}`)]];
+      const preferred = activeTours[0] || (entries.find(([, full]) => full && !full._fallback) || [""])[0];
+      const exact = entries.find(([t]) => t === preferred && idx.get(`${t}|${p.id}`));
+      const tour = exact ? preferred : (entries.find(([, full]) => full && !full._fallback) || entries.find(([, full]) => full) || [""])[0] || preferred;
+      const full = (tour && idx.get(`${tour}|${p.id}`)) || {};
+      const name = p.name || full.name || "球员 " + p.id;
+      const ioc = p.ioc || full.ioc || "";
+      const photoFile = photoOf(name);
+      const rankRecord = yearlyTopRanks.get(`${tour}|${rankNameKey(name)}`);
+      const bestRank = rankRecord ? `${rankRecord.year} 年终第 ${rankRecord.rank} 名` : "";
+      const stats = [
+        ["国籍", escHtml(ioc || "未知")],
+        ["持拍手", full.hand === "L" ? "左手" : full.hand === "R" ? "右手" : "—"],
+        ["出生年份", full.born ? escHtml(String(full.born).slice(0, 4)) : "—"],
+        ["身高", full.height ? `${escHtml(full.height)} cm` : "—"],
+        ["冠军", full.titles !== undefined && full.titles !== null ? `${fmt(full.titles)} 个` : "—"],
+        ["最佳年终排名", rankRecord ? `第 ${fmt(rankRecord.rank)} 名（${escHtml(rankRecord.year)}）` : "—"]
+      ];
+      const tourLabel = activeTours.length ? activeTours.map((t) => t.toUpperCase()).join(" / ") : (tour ? tour.toUpperCase() : "");
+      const status = tourLabel ? `${tourLabel} 单打` : "巡回赛未知";
+      const openTour = activeTours[0] || tour || "atp";
+      return `<div class="mpc-row">
+        <div class="mpc-card theme-${MY_FAV_CARD_THEMES[i % MY_FAV_CARD_THEMES.length]}">
+          <button type="button" class="event-player-open" data-pt-open-player="${escHtml(p.id)}" data-pt-tour="${escHtml(openTour)}" aria-label="查看 ${escHtml(name)} 的交手网络" title="查看 ${escHtml(name)} 的交手网络">
+            <span class="event-player-photo"><span class="mpc-initial" aria-hidden="true">${escHtml(initialOf(name))}</span>${photoFile ? `<img src="${escHtml(photoFile)}" alt="${escHtml(name)}" loading="lazy" onerror="this.remove()">` : ""}<span class="event-player-name">${escHtml(name)}</span><span class="event-player-rank">${escHtml(bestRank || "年终排名未收录")}</span><b class="event-player-tour">${escHtml(openTour.toUpperCase())}</b></span>
+            <span class="event-player-meta"><span class="event-player-en">${escHtml(name)}</span><span class="event-player-count">${escHtml(status)}</span></span>
+          </button>
+        </div>
+        <div class="mpc-info">
+          <div class="mpc-info-head">
+            <strong class="mpc-name">${escHtml(name)}</strong>
+            <button type="button" class="mini-btn ghost mpc-unfav" data-pt-unfav="player" data-pt-id="${escHtml(p.id)}" aria-label="取消收藏 ${escHtml(name)}" title="取消收藏">★ 已收藏</button>
+          </div>
+          <dl class="mpc-stats">${stats.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join("")}</dl>
+          <p class="mpc-foot">${escHtml(status)} · 收藏于 ${new Date(p.addedAt).toLocaleDateString("zh-CN")}</p>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+  }
+
   function bindFavActions(list) {
     list.querySelectorAll("[data-pt-unfav]").forEach((btn) => btn.addEventListener("click", () => {
       toggleFav(btn.dataset.ptUnfav, btn.dataset.ptId, {});
       renderPlatform();
     }));
-    list.querySelectorAll("[data-pt-open-player]").forEach((btn) => btn.addEventListener("click", () => openPlayerDetail(btn.dataset.ptOpenPlayer)));
+    list.querySelectorAll("[data-pt-open-player]").forEach((btn) => btn.addEventListener("click", () => openPlayerDetail(btn.dataset.ptOpenPlayer, { tour: btn.dataset.ptTour || "" })));
     list.querySelectorAll("[data-pt-open-match]").forEach((btn) => btn.addEventListener("click", () => openMatchDetail(btn.dataset.ptOpenMatch)));
     list.querySelectorAll("[data-pt-open-event]").forEach((btn) => btn.addEventListener("click", () => openEventDetail(btn.dataset.ptOpenEvent, btn.dataset.ptTour)));
   }
 
-  function renderMyCards() {
-    const box = $("myCards");
-    if (!box) return;
-    if (!data.cards.length) {
-      box.innerHTML = '<p class="fav-empty">还没有卡片。去 <a href="?page=store" data-page-link="store">积分商店</a> 用答题积分兑换第一张收藏卡。</p>';
-      refreshPageLinks();
-      return;
-    }
-    const cards = data.cards.map((c) => ({ owned: c, card: cardCatalogEntry(c.id) })).filter((x) => x.card);
-    box.innerHTML = `<div class="card-grid">${cards.map(({ owned, card }) => cardMarkup(card, { owned: true, ownedAt: owned.at, compact: true })).join("")}</div>`;
-    bindCardActions(box);
-  }
-
-  function renderLedger() {
-    const box = $("pointLedger");
-    if (!box) return;
-    const list = [...data.points.ledger].sort((a, b) => b.at - a.at).slice(0, 30);
-    if (!list.length) { box.innerHTML = '<p class="fav-empty">还没有积分流水。完成每日答题即可获得积分。</p>'; return; }
-    box.innerHTML = `<ul class="ledger">${list.map((l) => `<li><span class="ledger-delta${l.delta >= 0 ? " is-plus" : " is-minus"}">${l.delta >= 0 ? "+" : ""}${fmt(l.delta)}</span><span class="ledger-reason">${escHtml(l.reason || "")}</span><span class="ledger-time">${new Date(l.at).toLocaleDateString("zh-CN")}</span></li>`).join("")}</ul>`;
-  }
-
   /* ------------------------------ 详情跳转 ------------------------------ */
-  function openPlayerDetail(playerId) {
+  function openPlayerDetail(playerId, options = {}) {
     const tours = allToursData();
-    let tour = tours.atp?.players?.some((p) => p.id === playerId) ? "atp" : "wta";
-    if (!tours[tour]?.players?.some((p) => p.id === playerId)) {
-      tour = Object.entries(tours).find(([, d]) => d?.matches?.some((m) => m.w === playerId || m.l === playerId))?.[0] || tour;
-    }
-    if (PLATFORM().openPlayer) { PLATFORM().openPlayer(tour, playerId); return; }
+    // 调用方已知巡回赛（如「我的球员」卡片上标注的 ATP / WTA）时以它为准，避免同一 ID 在两条巡回赛里都有记录时选错
+    const hint = options && (options.tour === "wta" || options.tour === "atp") ? options.tour : "";
+    // 注意：app.js 的 openPlayer(tour, playerId) 会按当前数据里的球员/赛果来「恢复」待选中的球员，
+    // 而本地球员 ID 在 ATP 与 WTA 之间可能重复（如 101948 两边都是 Pete Sampras），因此这里不做全局寻人，
+    // 直接沿用卡片上标注的巡回赛与球员 ID。
+    const tour = hint || (tours.atp?.players?.some((p) => p.id === playerId) ? "atp" : "wta");
+    if (PLATFORM().openPlayer) { PLATFORM().openPlayer(tour, playerId, options); return; }
     showToast("数据尚未载入，请稍候。", "warn");
   }
   function openMatchDetail(matchId) {
@@ -1125,9 +1020,8 @@
           <h2>每日五题</h2>
           <p class="quiz-lead">每天五道网球知识题：球员、比赛、赛事、网球历史与数据分析。题目由本站 ATP / WTA 数据自动生成，并按日期固定——今天无论刷新多少次都是同一组题。</p>
           <ul class="quiz-rules">
-            <li><b>+20</b> 每答对一题</li>
-            <li><b>+20</b> 五题全部答对奖励</li>
-            <li><b>120</b> 每日最高积分</li>
+            <li><b>5</b> 每日五题</li>
+            <li><b>✓</b> 逐题记录答对情况</li>
             <li><b>0</b> 答错不扣分</li>
           </ul>
           <div class="quiz-start-row">
@@ -1146,13 +1040,10 @@
     }
     const answered = entry.answers.filter((a) => a !== null && a !== undefined).length;
     const correct = entry.answers.reduce((sum, a, i) => sum + (a === questions[i].answer ? 1 : 0), 0);
-    // entry.earned 是实际入账金额，包含看提示后的折扣；不要用答对数估算，
-    // 否则刷新或旧数据缺字段时会把提示题按 20 分显示。
-    const earnedToday = Number.isFinite(Number(entry.earned)) ? Number(entry.earned) : 0;
     const progressLabel = entry.finished
       ? `已答 ${answered} / ${questions.length} 题`
       : `已答 ${answered} / ${questions.length} 题 · 当前第 ${entry.index + 1} 题`;
-    const progressBar = `<div class="quiz-progress"><span>${progressLabel}</span><div class="quiz-progress-track"><span style="width:${(answered / questions.length * 100).toFixed(0)}%"></span></div><span>已得 <b>${fmt(earnedToday)}</b> 分</span></div>`;
+    const progressBar = `<div class="quiz-progress"><span>${progressLabel}</span><div class="quiz-progress-track"><span style="width:${(answered / questions.length * 100).toFixed(0)}%"></span></div><span>答对 <b>${correct}</b> / ${questions.length} 题</span></div>`;
     if (entry.finished) {
       panel.innerHTML = `
         <section class="quiz-result card-surface">
@@ -1161,14 +1052,12 @@
           <h2>今日挑战完成</h2>
           <div class="result-headline">
             <div class="result-score"><strong>${entry.correctCount ?? correct}</strong><span>/ ${questions.length} 题答对</span></div>
-            <div class="result-points"><span>本日获得</span><strong>+${fmt(entry.pointsGained ?? (correct * POINTS.correct + (correct === questions.length ? POINTS.completeBonus : 0)))}</strong><small>积分已同步到个人主页</small></div>
           </div>
           <div class="quiz-review">${questions.map((q, i) => reviewBlock(q, i, entry.answers[i])).join("")}</div>
           <div class="quiz-actions">
             <a class="primary-btn" href="?page=mytennis" data-page-link="mytennis">查看我的档案</a>
-            <a class="ghost-btn" href="?page=store" data-page-link="store">去积分商店</a>
           </div>
-          <p class="quiz-note">每日挑战每天只能完成一次，达成后不可重复领取积分；明天（${nextDateKey()}）将开放新一轮题目。</p>
+          <p class="quiz-note">每日挑战每天只能完成一次；明天（${nextDateKey()}）将开放新一轮题目。</p>
         </section>`;
       refreshPageLinks();
       return;
@@ -1181,11 +1070,11 @@
         ${progressBar}
         <p class="eyebrow">第 ${entry.index + 1} 题 · ${escHtml(current.type)}</p>
         <h2 class="quiz-question">${escHtml(current.question)}</h2>
-        <details class="quiz-hint-box" id="quizHint"><summary>查看提示（本题答对得 15 积分）</summary><p>${escHtml(current.hint || current.explain || "请回忆题目涉及的网球知识。")}</p></details>
+        <details class="quiz-hint-box" id="quizHint"><summary>查看提示</summary><p>${escHtml(current.hint || current.explain || "请回忆题目涉及的网球知识。")}</p></details>
         <div class="quiz-options" role="radiogroup" aria-label="选择答案">
           ${current.options.map((opt, i) => `<button type="button" class="quiz-option" data-quiz-opt="${i}"><span>${String.fromCharCode(65 + i)}</span>${escHtml(opt)}</button>`).join("")}
         </div>
-        <p class="quiz-hint">答对得 20 分；查看提示后答对得 15 分。五题全部答对额外 +20 分；答错不扣分。</p>
+        <p class="quiz-hint">答对不扣分、答错也不扣分；五题完成后可回看每题解析。</p>
         ${entry.index > 0 ? `<div class="quiz-review">${prev}</div>` : ""}
       </section>`;
     panel.querySelector("#quizHint")?.addEventListener("toggle", (event) => {
@@ -1219,172 +1108,12 @@
   function quizHistoryBlock() {
     const history = quizHistory();
     if (!history.length) return "";
-    return `<div class="quiz-history"><h3>历史记录</h3><ul>${history.slice(0, 14).map((h) => `<li><span>${escHtml(h.date)}</span><span>${h.finished ? `${h.correctCount ?? 0}/${h.total ?? QUESTIONS_PER_DAY} · +${fmt(h.pointsGained ?? 0)}` : "进行中"}</span></li>`).join("")}</ul></div>`;
-  }
-
-  /* =============================================================
-     渲染：Tennis Store
-     ============================================================= */
-  function cardMarkup(card, { owned = false, ownedAt = 0, compact = false } = {}) {
-    const rare = RARITY[card.rarity] || RARITY.common;
-    const price = cardPrice(card);
-    const isTournament = card.kind === "tournament";
-    const playerCard = card.kind !== "tournament";
-    const photoName = cardNameOf(card).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const photo = card.image || (playerCard ? `./images/players/${photoName}.jpg` : "");
-    const tournamentPhotos = { "tc-wimbledon": "温网.png", "tc-roland-garros": "法网.png", "tc-us-open": "美网.png", "tc-australian-open": "澳网.png" };
-    const tournamentImage = tournamentPhotos[card.id] ? `./赛事卡图片/${tournamentPhotos[card.id]}` : photo;
-    const displayPhoto = playerCard ? photo : tournamentImage;
-    const img = displayPhoto ? `<img src="${escHtml(displayPhoto)}" alt="${escHtml(cardNameOf(card))}" onerror="this.classList.add('is-missing')">` : "";
-    const rankRecord = yearlyTopRanks.get(`${String(card.tour || "").toLowerCase()}|${rankNameKey(card.fullName || cardNameOf(card))}`);
-    const bestRank = rankRecord ? `${rankRecord.year} 年终第 ${rankRecord.rank} 名` : "";
-    const rarityLabel = isTournament ? "Tournament Card" : rare.label;
-    const stats = isTournament
-      ? `<dl class="card-stats">
-          <div><dt>赛事</dt><dd>${escHtml(card.tournament || card.name || "")}</dd></div>
-          <div><dt>城市</dt><dd>${escHtml(card.city || "")}${card.country ? `, ${escHtml(card.country)}` : ""}</dd></div>
-          <div><dt>场地</dt><dd>${escHtml(surfaceZh(card.surface) || card.surface || "")}</dd></div>
-          ${card.founded ? `<div><dt>创办</dt><dd>${escHtml(card.founded)}</dd></div>` : ""}
-        </dl>`
-      : `<dl class="card-stats">
-          <div><dt>国籍</dt><dd>${escHtml(card.nationality || card.ioc || "")}</dd></div>
-          <div><dt>出生</dt><dd>${card.born ? escHtml(String(card.born).slice(0, 4)) : "—"}</dd></div>
-          <div><dt>持拍</dt><dd>${card.hand === "L" ? "左手" : card.hand === "R" ? "右手" : "—"}</dd></div>
-          <div><dt>冠军</dt><dd>${card.titles ? fmt(card.titles) : "—"}</dd></div>
-        </dl>`;
-    const achievement = card.achievement ? `<p class="card-achievement">${escHtml(card.achievement)}</p>` : "";
-    const productInfo = card.info ? `<p class="card-info">${escHtml(card.info)}</p>` : "";
-    const number = card.number || card.serial || "";
-    return `<article class="tcard rarity-${escHtml(card.rarity || "common")}${owned ? " is-owned" : ""}${compact ? " is-compact" : ""}" style="--card-accent:${escHtml(card.color || rare.color)}">
-      ${playerCard ? "" : `<div class="tcard-top"><span>${escHtml(rarityLabel)}</span><span>No. ${escHtml(number || "—")}</span></div>`}
-      <div class="tcard-photo${playerCard ? " is-player-card" : " is-tournament-card"}">${img || avatarOf(cardNameOf(card), card.ioc || card.country || "", true)}${playerCard ? `<span class="tcard-overlay-name">${escHtml(cardNameOf(card))}</span><div class="tcard-overlay-meta"><span>${escHtml(bestRank)}</span><b class="tour-mark">${String(card.tour || "").toUpperCase()}</b></div>` : `<span class="tournament-cn">${escHtml(card.name || "")}</span><span class="tournament-en">${escHtml(card.tournament || "")}</span><div class="tournament-caption"><b>${escHtml(surfaceZh(card.surface) || card.surface || "")}</b><span>${escHtml(card.surfaceQuote || card.info || "")}</span></div>`}</div>
-      <h3 class="tcard-name">${escHtml(cardNameOf(card))}</h3>
-      ${!playerCard ? stats : ""}
-      ${!playerCard ? `${achievement}${productInfo}` : ""}
-      <div class="tcard-foot">
-        ${owned ? `<span class="owned-flag">已拥有${ownedAt ? ` · ${new Date(ownedAt).toLocaleDateString("zh-CN")}` : ""}</span>` : `<span class="tcard-price">${fmt(price)} 积分</span>`}
-        ${compact ? "" : (owned
-          ? `<button type="button" class="mini-btn ghost" disabled>已拥有</button>`
-          : `<button type="button" class="mini-btn redeem" data-redeem="${escHtml(card.id)}" ${canAfford(price) ? "" : "disabled"}>${canAfford(price) ? "兑换" : `还差 ${fmt(price - data.points.balance)}`}</button>`)}
-      </div>
-    </article>`;
-  }
-
-  function bindCardActions(scope) {
-    scope.querySelectorAll("[data-redeem]").forEach((btn) => btn.addEventListener("click", () => {
-      const res = redeemCard(btn.dataset.redeem);
-      if (!res.ok) { showToast(res.message, "warn"); return; }
-      renderPlatform();
-      $("storeBalance")?.scrollIntoView({ block: "center" });
-    }));
-  }
-
-  function bindStoreSearch() {
-    const input = $("storeSearch");
-    if (!input) return;
-    input.addEventListener("input", () => renderStoreSections());
-  }
-  function bindStoreFilters() {
-    QA("[data-store-filter]").forEach((btn) => btn.addEventListener("click", () => {
-      QA("[data-store-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      renderStoreSections();
-    }));
-  }
-
-  let storeKindFilter = "all";
-  function bindStoreKinds() {
-    QA("[data-store-kind]").forEach((btn) => btn.addEventListener("click", () => {
-      storeKindFilter = btn.dataset.storeKind || "all";
-      QA("[data-store-kind]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      renderStoreSections();
-    }));
-  }
-
-  function renderStoreSections() {
-    const playerBox = $("storePlayers");
-    const tournamentBox = $("storeTournaments");
-    const query = ($("storeSearch")?.value || "").trim().toLowerCase();
-    const activeFilter = (Q("[data-store-filter].is-active") || {}).dataset?.storeFilter || "all";
-    const cards = allCards();
-    const playerSection = playerBox?.closest(".store-section");
-    const tournamentSection = tournamentBox?.closest(".store-section");
-    if (playerSection) playerSection.hidden = storeKindFilter === "tournament";
-    if (tournamentSection) tournamentSection.hidden = storeKindFilter === "player";
-    let list = cards;
-    if (query) list = list.filter((c) => cardNameOf(c).toLowerCase().includes(query) || (c.fullName || "").toLowerCase().includes(query));
-    const players = list.filter((c) => c.kind !== "tournament");
-    const tournaments = list.filter((c) => c.kind === "tournament");
-    if (playerBox) {
-      const sorted = [...players].sort((a, b) => (RARITY[a.rarity]?.rank ?? 0) - (RARITY[b.rarity]?.rank ?? 0) || cardPrice(a) - cardPrice(b) || String(a.number || "").localeCompare(String(b.number || "")));
-      const filtered = activeFilter === "owned" ? sorted.filter((c) => ownsCard(c.id))
-        : activeFilter === "affordable" ? sorted.filter((c) => !ownsCard(c.id) && canAfford(cardPrice(c)))
-        : activeFilter === "available" ? sorted.filter((c) => !ownsCard(c.id)) : sorted;
-      playerBox.innerHTML = filtered.length ? filtered.map((c) => cardMarkup(c, { owned: ownsCard(c.id), ownedAt: data.cards.find((x) => x.id === c.id)?.at })).join("") : '<p class="fav-empty">没有符合条件的卡片。</p>';
-      bindCardActions(playerBox);
-    }
-    if (tournamentBox) {
-      const filtered = activeFilter === "owned" ? tournaments.filter((c) => ownsCard(c.id))
-        : activeFilter === "affordable" ? tournaments.filter((c) => !ownsCard(c.id) && canAfford(cardPrice(c)))
-        : activeFilter === "available" ? tournaments.filter((c) => !ownsCard(c.id)) : tournaments;
-      tournamentBox.innerHTML = filtered.length ? filtered.map((c) => cardMarkup(c, { owned: ownsCard(c.id), ownedAt: data.cards.find((x) => x.id === c.id)?.at })).join("") : '<p class="fav-empty">没有符合条件的卡片。</p>';
-      bindCardActions(tournamentBox);
-    }
-    const counter = $("storeCount");
-    if (counter) counter.textContent = `共 ${cards.length} 张卡片 · 已拥有 ${data.cards.length} 张`;
-  }
-
-  function renderStore() {
-    const panel = $("storeRoot");
-    if (!panel) return;
-    if (panel.dataset.ready !== "1") {
-      panel.innerHTML = `
-        <div class="store-hero card-surface">
-          <div class="store-balance"><span>当前积分余额</span><strong id="storeBalance">${fmt(data.points.balance)}</strong><small>完成每日答题，每日最多可得 120 积分</small></div>
-          <div class="store-rules">
-            <span><i style="background:${RARITY.common.color}"></i>所有卡片 · 20 积分</span>
-          </div>
-        </div>
-        <div class="store-toolbar">
-          <label class="search-box"><span aria-hidden="true">⌕</span><input id="storeSearch" type="search" placeholder="搜索球员或赛事卡片" autocomplete="off"></label>
-          <div class="store-filters" role="group" aria-label="卡片筛选">
-            <button type="button" data-store-filter="all" class="is-active">全部</button>
-            <button type="button" data-store-filter="available">未拥有</button>
-            <button type="button" data-store-filter="affordable">可兑换</button>
-            <button type="button" data-store-filter="owned">已拥有</button>
-          </div>
-          <div class="store-kind-filters" role="group" aria-label="卡片类别">
-            <button type="button" data-store-kind="all" class="is-active">全部卡片</button>
-            <button type="button" data-store-kind="player">球员卡</button>
-            <button type="button" data-store-kind="tournament">赛事卡</button>
-          </div>
-          <span class="network-count" id="storeCount"></span>
-        </div>
-        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">球员收藏卡</p><h3>球员收藏卡</h3></div></div><div class="card-grid" id="storePlayers"></div></section>
-        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">赛事收藏卡</p><h3>赛事收藏卡</h3></div></div><div class="card-grid" id="storeTournaments"></div></section>
-        <section class="store-section"><div class="panel-heading"><div><p class="eyebrow">我的卡片</p><h3>我的卡片</h3></div></div><div class="card-grid" id="storeOwned"></div></section>`;
-      panel.dataset.ready = "1";
-      bindStoreSearch();
-      bindStoreFilters();
-      bindStoreKinds();
-    }
-    const bal = $("storeBalance");
-    if (bal) bal.textContent = fmt(data.points.balance);
-    renderStoreSections();
-    const ownedBox = $("storeOwned");
-    if (ownedBox) {
-      const owned = data.cards.map((c) => ({ owned: c, card: cardCatalogEntry(c.id) })).filter((x) => x.card);
-      ownedBox.innerHTML = owned.length ? owned.map(({ owned: o, card }) => cardMarkup(card, { owned: true, ownedAt: o.at })).join("") : '<p class="fav-empty">还没有卡片，兑换后会自动出现在「我的档案」中的「我的卡片」。</p>';
-      bindCardActions(ownedBox);
-    }
+    return `<div class="quiz-history"><h3>历史记录</h3><ul>${history.slice(0, 14).map((h) => `<li><span>${escHtml(h.date)}</span><span>${h.finished ? `${h.correctCount ?? 0}/${h.total ?? QUESTIONS_PER_DAY} 题答对` : "进行中"}</span></li>`).join("")}</ul></div>`;
   }
 
   /* =============================================================
      渲染总控
      ============================================================= */
-  function refreshBalance() {
-    const badge = $("ptBalance");
-    if (badge) badge.textContent = fmt(data.points.balance);
-  }
   function refreshPageLinks() {
     QA("[data-page-link]").forEach((link) => {
       const tour = DOC().documentElement.dataset.tour || "atp";
@@ -1392,20 +1121,16 @@
     });
   }
   function renderPlatform() {
-    refreshBalance();
     const page = DOC().documentElement.dataset.page || "home";
     if (page === "mytennis") renderMyTennis();
     if (page === "quiz") renderQuiz();
-    if (page === "store") renderStore();
   }
   function afterChange(message) {
     save();
-    checkAchievements(false);
     if (message) showToast(message, "info");
-    refreshBalance();
     const page = DOC().documentElement.dataset.page || "home";
     if (page === "mytennis") renderMyTennis();
-    if (page === "quiz" || page === "store") renderPlatform();
+    if (page === "quiz") renderPlatform();
   }
 
   /* =============================================================
@@ -1430,7 +1155,7 @@
     }));
     $("favSearch")?.addEventListener("input", () => renderFavTab());
     $("resetData")?.addEventListener("click", () => {
-      if (!window.confirm("确定要清空本机的个人数据（收藏、积分、答题进度、卡片、成就）吗？此操作不可撤销。")) return;
+      if (!window.confirm("确定要清空本机的个人数据（收藏、答题进度）吗？此操作不可撤销。")) return;
       data = emptyData();
       save();
       renderPlatform();
@@ -1449,22 +1174,61 @@
       const id = btn.dataset.favId;
       const payload = { name: btn.dataset.favName || "", ioc: btn.dataset.favIoc || "", year: btn.dataset.favYear || "", tour: btn.dataset.favTour || "", tag: btn.dataset.favTag || "" };
       if (kind === "tournament") payload.tag = btn.dataset.favTag || "";
+      const before = isFav(kind, id);
       toggleFav(kind, id, payload);
-      // 内部按钮（球员档案、城市面板、最近赛果）由 app.js 渲染，收藏后需要重绘以更新按钮状态
-      if (!btn.closest(".fav-item")) {
+      const changed = isFav(kind, id) !== before;
+      // 赛事详情里球员卡角落的收藏按钮（data-fav-title）：在面板内原地更新文案，不再触发 app.js 的重绘（重绘会重建面板并丢失滚动位置）
+      if (btn.hasAttribute("data-fav-title")) {
+        const onNow = isFav(kind, id);
+        btn.classList.toggle("is-active", onNow);
+        btn.setAttribute("aria-pressed", String(onNow));
+        btn.textContent = onNow ? "★" : "☆";
+        btn.title = onNow ? "已收藏，点击取消" : "收藏球员";
+        const nm = btn.dataset.favName || "";
+        btn.setAttribute("aria-label", `${onNow ? "取消收藏" : "收藏"} ${nm}`.trim());
+        const card = btn.closest ? btn.closest(".event-player-card") : null;
+        if (card) card.classList.toggle("is-fav", onNow);
+        return;
+      }
+      // 事件详情里的赛事系列星标（data-fav-text）：只改星标字符，不整块重绘面板（避免滚动位置变化）
+      if (btn.hasAttribute("data-fav-text")) {
+        const onNow = isFav(kind, id);
+        btn.classList.toggle("is-active", onNow);
+        btn.setAttribute("aria-pressed", String(onNow));
+        btn.textContent = onNow ? "★" : "☆";
+        return;
+      }
+      // 内部按钮（球员档案、最近赛果）由 app.js 渲染，收藏后需要重绘以更新按钮状态；
+      // 平台模块尚未就绪时（toggleFav 失败）不重绘，保留当前 DOM 不受影响
+      if (changed && !btn.closest(".fav-item")) {
         const app = window.__appFavRefresh;
         if (typeof app === "function") app();
       }
       syncFavButtons();
     });
     // 详情跳转（由 app.js 的 Platform 钩子实现；不依赖 data-page-link）
+    // 我的球员卡片墙：点整张卡（事件委托，重绘后仍有效）进入该球员的交手网络
     DOC().addEventListener("click", (e) => {
+      const open = e.target.closest && e.target.closest("[data-pt-open-player]");
+      if (open) {
+        if (e.target.closest("[data-pt-unfav]")) return;
+        e.preventDefault();
+        openPlayerDetail(open.dataset.ptOpenPlayer, { tour: open.dataset.ptTour || "" });
+        return;
+      }
       const p = e.target.closest && e.target.closest("[data-pt-player]");
       if (p) { e.preventDefault(); openPlayerDetail(p.dataset.ptPlayer); return; }
       const m = e.target.closest && e.target.closest("[data-pt-match]");
       if (m) { e.preventDefault(); openMatchDetail(m.dataset.ptMatch); return; }
       const ev = e.target.closest && e.target.closest("[data-pt-event]");
-      if (ev) { e.preventDefault(); openEventDetail(ev.dataset.ptEvent, ev.dataset.ptTour); }
+      if (ev) { e.preventDefault(); openEventDetail(ev.dataset.ptEvent, ev.dataset.ptTour); return; }
+      // 「我的巡回赛」卡片下的近两届签表小图：打开全站签表查看器（大图）
+      const drawOpen = e.target.closest && e.target.closest("[data-pt-draw-open]");
+      if (drawOpen) {
+        e.preventDefault();
+        if (typeof window !== "undefined" && window.Platform && typeof window.Platform.openDraw === "function") window.Platform.openDraw(drawOpen.dataset.ptDrawOpen);
+        else showToast("签表查看器尚未就绪，请稍候再试。", "warn");
+      }
     });
   }
 
@@ -1473,7 +1237,20 @@
       const on = isFav(btn.dataset.fav, btn.dataset.favId);
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", String(on));
-      if (btn.tagName === "BUTTON") btn.textContent = on ? "★ 已收藏" : "☆ 收藏";
+      // 普通收藏按钮改写为“★ 已收藏 / ☆ 收藏”；
+      // 星标类按钮（城市面板的赛事系列 data-fav-text、球员卡角落的星标 data-fav-title）只显示单个 ★ / ☆。
+      if (btn.hasAttribute("data-fav-text") || btn.hasAttribute("data-fav-title")) {
+        btn.textContent = on ? "★" : "☆";
+      } else if (btn.tagName === "BUTTON") {
+        btn.textContent = on ? "★ 已收藏" : "☆ 收藏";
+      }
+      const card = btn.hasAttribute("data-fav-title") && btn.closest ? btn.closest(".event-player-card") : null;
+      if (card) {
+        card.classList.toggle("is-fav", on);
+        btn.title = on ? "已收藏，点击取消" : "收藏球员";
+        const nm = btn.dataset.favName || "";
+        btn.setAttribute("aria-label", `${on ? "取消收藏" : "收藏"} ${nm}`.trim());
+      }
     });
   }
 
@@ -1484,10 +1261,9 @@
     Object.assign(api, {
       // 路由钩子：供 index.html 内联脚本调用
       onPageChange(page) {
-        if (["mytennis", "quiz", "store"].includes(page)) renderPlatform();
+        if (["mytennis", "quiz"].includes(page)) renderPlatform();
       },
       render: renderPlatform,
-      refreshBalance,
       onDataLoaded() {
         // 数据 ready 后刷新依赖赛果的界面
         if (DOC().documentElement.dataset.page === "mytennis") renderMyTennis();
@@ -1510,27 +1286,23 @@
       openEvent: null,
       // 自检与调试
       _data: () => data,
-      _setData: (d) => { data = normalizeData(d); checkAchievements(true); save(); renderPlatform(); },
+      _setData: (d) => { data = normalizeData(d); save(); renderPlatform(); },
       _export: exportData,
       _import: importData,
       _buildQuiz: (dateKey, tour) => buildQuizForDate(dateKey, tour),
       _submitAnswer: submitAnswer,
       _createQuiz: createOrResumeTodayQuiz,
       _getTodayQuiz: getTodayQuizState,
-      _redeem: redeemCard,
-      _achievements: achievementStatus,
       _catalog: () => catalog,
-      _setCatalog: (cards, quiz) => { catalog.cards = cards || []; catalog.quiz = quiz || []; catalog.loaded = true; catalog.fetched = true; },
+      _setCatalog: (quiz) => { catalog.quiz = Array.isArray(quiz) ? quiz : []; catalog.loaded = true; catalog.fetched = true; },
       _loadCatalog: loadCatalog,
-      _rarity: RARITY,
       _setRoot: (r) => { root = r; },
       _hash: (s) => hash32(s)
     });
     bindProfileEditor();
     bindMyTennis();
     bindPlatformEvents();
-    refreshBalance();
-    // 加载卡片/题目目录（失败则使用内置兜底）
+    // 加载固定题目目录（失败则只用数据自动题）
     await loadCatalog();
     // 目录可用后重绘当前页
     renderPlatform();

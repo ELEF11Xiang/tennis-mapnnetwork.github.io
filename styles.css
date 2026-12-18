@@ -317,12 +317,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* ------------------------------ 页面切换 ------------------------------ */
 .page { display: none; padding: 8px 0 56px; }
-html[data-page="data"] .page-data,
+/* 通用：带 data-page 的页面在 html[data-page] 同名时显示（map / network / mytennis / quiz / data） */
 html[data-page="map"] .page-map,
 html[data-page="network"] .page-network,
 html[data-page="mytennis"] .page-mytennis,
-html[data-page="quiz"] .page-quiz,
-html[data-page="store"] .page-store { display: block; }
+html[data-page="quiz"] .page-quiz { display: block; }
 /* 首页只在 page=home（或没有 page 参数）时出现；其它页面一律隐藏，避免首屏被巨幅轮播占满 */
 html:not([data-page="home"]) .hero { display: none; }
 /* 方法说明并入数据切片页；个性化平台页面不重复展示方法说明 */
@@ -473,7 +472,7 @@ html:not([data-page="data"]) .page-method { display: none; }
 .map-zoom-controls button { border: 1px solid var(--line-strong); background: var(--paper-raised); border-radius: 8px; padding: 5px 12px; font-size: 13px; }
 .map-zoom-controls button:hover { background: var(--ink); color: var(--paper); }
 
-.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.map-layout { display: block; }
 .world-map-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); padding: 12px; }
 .world-map-wrap { border-radius: 10px; overflow: hidden; background: #e8e5d9; }
 .world-map-wrap svg { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
@@ -495,7 +494,10 @@ html:not([data-page="data"]) .page-method { display: none; }
 .city-search button:hover { background: var(--ink); color: var(--paper); }
 #citySearchStatus { font-size: 11.5px; color: var(--ink-faint); }
 
-.city-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); padding: 18px 20px; }
+/* 巡回赛详情面板：加宽以并排 5 张球员收藏卡；窄屏自动收窄并由卡片网格响应式排列 */
+.city-panel { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1060px, calc(100vw - 32px)); max-height: min(88vh, 900px); overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-raised); padding: 20px 24px; box-shadow: 0 18px 70px rgba(20,24,20,.28); }
+.city-panel[hidden] { display: none; }
+.city-panel-close { position: sticky; float: right; top: 0; border: 0; background: var(--paper-raised); font-size: 25px; line-height: 1; cursor: pointer; color: var(--ink-soft); }
 .placeholder { color: var(--ink-faint); font-size: 13px; }
 .city-heading { margin: 0; font-size: 22px; }
 .city-sub { margin: 2px 0 14px; font-size: 12px; color: var(--ink-faint); }
@@ -507,6 +509,149 @@ html:not([data-page="data"]) .page-method { display: none; }
 .city-event-meta b { color: var(--ink-soft); font-weight: 600; }
 .city-champion { margin: 6px 0 0; font-size: 12.5px; }
 .city-champion b { font-weight: 700; }
+/* ---- 签表按钮（赛事详情里）与签表查看器（大图弹层） ---- */
+.draw-open { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper-raised); color: var(--ink-soft); font-size: 11.5px; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+.draw-open:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.draw-viewer { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #0e2238; color: #e9f0f7; }
+.draw-viewer[hidden] { display: none; }
+.draw-viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid #2a4760; background: #102a42; }
+.draw-viewer-title { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.draw-viewer-title strong { font-size: 16px; font-weight: 700; letter-spacing: .01em; }
+.draw-viewer-title span { font-size: 11.5px; color: #9eb6c9; }
+.draw-viewer-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.draw-viewer-tools button { padding: 4px 11px; border: 1px solid #3c5c75; border-radius: 999px; background: #17344d; color: #e9f0f7; font-size: 12px; line-height: 1.5; cursor: pointer; }
+.draw-viewer-tools button:hover { background: #24506f; }
+.draw-viewer-pct { min-width: 42px; text-align: center; font-family: var(--mono); font-size: 11.5px; color: #9eb6c9; }
+.draw-viewer-link { margin-left: 4px; font-size: 11.5px; color: #e6b422; text-decoration: none; border-bottom: 1px solid rgba(230, 180, 34, .45); }
+.draw-viewer-link:hover { color: #ffd45e; }
+.draw-viewer-close { font-size: 16px !important; line-height: 1.2 !important; padding: 3px 10px !important; }
+.draw-viewer-stage { flex: 1 1 auto; overflow: auto; padding: 16px; display: flex; align-items: flex-start; justify-content: flex-start; }
+.draw-viewer-stage img { display: block; max-width: none; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .45); background: #102a42; }
+body.has-draw-viewer { overflow: hidden; }
+
+/* ---- 城市面板（赛事详情）里的球员卡：深色卡面 + 描边相框，照片保持彩色 ----
+   整张卡片点击后进入该球员的全赛季交手网络；卡片角落的“☆ 收藏”按钮只负责收藏球员。 */
+.event-notable { margin-top: 12px; }
+.event-notable > span { display: block; margin-bottom: 8px; color: var(--ink-faint); font-size: 11px; letter-spacing: .08em; }
+.event-player-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.event-player-card {
+  --ep-frame: #8e9d90;
+  --ep-frame-soft: #8e9d9055;
+  --ep-tour: #55635a;
+  --ep-glow: rgba(143, 170, 148, .28);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  padding: 11px 11px 10px;
+  border: 1px solid color-mix(in srgb, var(--ep-frame) 62%, #52625a);
+  border-radius: 16px;
+  background: radial-gradient(120% 80% at 50% 0%, var(--ep-glow), transparent 62%), linear-gradient(150deg, #313c36 0%, #27312c 55%, #1d2521 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px #161c1826, inset 0 0 0 3px #ffffff0b;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.event-player-card.theme-plum { --ep-frame: #c78dab; --ep-frame-soft: #c78dab55; --ep-tour: #84586f; --ep-glow: rgba(199, 141, 171, .26); }
+.event-player-card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 11px; pointer-events: none; z-index: 3; }
+.event-player-card:hover, .event-player-card:focus-within { transform: translateY(-3px); border-color: var(--ep-frame); box-shadow: 0 18px 34px #161c182e, inset 0 0 0 3px #ffffff0b; }
+.event-player-card:hover .event-player-photo img, .event-player-open:focus-visible .event-player-photo img { transform: scale(1.04); }
+/* 卡片主体（打开全赛季交手网络）：按钮铺满相框与姓名区 */
+.event-player-open { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; border-radius: 11px; }
+.event-player-photo { position: relative; display: block; width: 100%; aspect-ratio: 5 / 4; overflow: hidden; border: 2px solid var(--ep-frame); border-radius: 11px; background: #18221e; box-shadow: 0 0 0 1px var(--ep-frame-soft); }
+.event-player-photo::after { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgba(12, 18, 15, .74) 0%, rgba(12, 18, 15, .3) 14%, transparent 27%, transparent 66%, rgba(12, 18, 15, .88) 100%); pointer-events: none; }
+/* 彩色照片：只用轻微饱和度/对比度增强，不做灰度处理 */
+.event-player-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: saturate(1.12) contrast(1.04); transition: transform .35s ease; }
+.event-player-initial { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Times New Roman", serif; font-size: 46px; font-weight: 700; color: var(--ep-frame); opacity: .8; }
+.event-player-name { position: absolute; z-index: 2; top: 15px; left: 17px; right: 14px; font-family: "Times New Roman", serif; font-size: 12.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 5px #000; }
+.event-player-rank { position: absolute; z-index: 2; bottom: 14px; left: 17px; right: 50px; font-family: "Times New Roman", "FangSong", serif; font-size: 9.5px; font-weight: 700; line-height: 1.35; letter-spacing: 0; text-shadow: 0 1px 5px #000; }
+.event-player-tour { position: absolute; z-index: 2; right: 15px; bottom: 11px; padding: 3px 6px; border: 1px solid #ffffffd9; border-radius: 5px; background: var(--ep-tour); font-family: var(--mono); font-size: 8.5px; font-weight: 700; line-height: 1.3; letter-spacing: .1em; }
+.event-player-meta { display: flex; align-items: baseline; gap: 6px; justify-content: flex-start; min-height: 27px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(243, 241, 231, .14); /* 为右下角的收藏按钮留位 */ padding-right: 66px; }
+.event-player-en { min-width: 0; font-family: "Times New Roman", serif; font-size: 13px; font-weight: 700; line-height: 1.3; color: #f7f5ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-player-count { flex: none; font-family: "Times New Roman", "FangSong", serif; font-size: 10px; line-height: 1.3; letter-spacing: 0; color: #e8cf8c; white-space: nowrap; }
+/* 收藏按钮：贴在卡片右下角的一枚小星标（与关系网络节点上的 ☆ 同一语言），只收藏不跳转 */
+.event-player-fav { position: absolute; z-index: 4; right: 8px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0 !important; border: 1px solid rgba(243, 241, 231, .35) !important; border-radius: 50% !important; background: rgba(23, 30, 27, .82) !important; color: #f0e8cf !important; font-family: "Times New Roman", serif; font-size: 13px; font-weight: 400; line-height: 1; letter-spacing: 0; text-align: center; }
+.event-player-fav:hover { border-color: var(--orange) !important; color: #ffb28f !important; }
+.event-player-fav:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.event-player-card.is-fav { border-color: var(--ep-frame); box-shadow: 0 0 0 1px var(--ep-frame-soft), 0 12px 26px #161c1826, inset 0 0 0 3px #ffffff0b; }
+.event-player-card .event-player-fav.is-active { background: #a98633 !important; border-color: #e6b422 !important; color: #fff8e1 !important; font-weight: 700; }
+.event-player-card .event-player-fav.is-active:hover { background: #b8933a !important; color: #fff8e1 !important; }
+.event-player-more { display: block; margin: 10px auto 0; padding: 5px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.event-player-more:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.event-player-more[hidden] { display: none; }
+/* ---- 赛事区块：签表小图（在球员卡上方，可收起；点击小图看大图） ---- */
+.event-draw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.event-draw-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper-raised); color: var(--ink-soft); font-size: 11.5px; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+.event-draw-toggle:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.event-draw-thumb { position: relative; display: block; width: 100%; margin-top: 8px; padding: 0; border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; background: #102a42; cursor: zoom-in; text-align: left; font: inherit; color: #f3f7fb; box-shadow: 0 6px 18px rgba(16, 42, 66, .18); }
+.event-draw-thumb:hover { border-color: #24506f; box-shadow: 0 10px 26px rgba(16, 42, 66, .28); }
+.event-draw-thumb img { display: block; width: 100%; height: auto; max-height: 240px; object-fit: cover; object-position: 50% 0%; opacity: .92; transition: opacity .15s; }
+.event-draw-thumb:hover img { opacity: 1; }
+.event-draw-thumb-cap { position: absolute; left: 10px; bottom: 8px; right: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(16, 42, 66, .82); color: #e9f0f7; font-size: 11px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-draw-thumb-zoom { position: absolute; right: 10px; top: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(16, 42, 66, .82); color: #e6b422; font-size: 10.5px; line-height: 1.4; opacity: 0; transition: opacity .15s; }
+.event-draw-thumb:hover .event-draw-thumb-zoom, .event-draw-thumb:focus-visible .event-draw-thumb-zoom { opacity: 1; }
+/* ---- 赛事区块：球员卡区块标题条（可收起）与图例 ---- */
+.event-cards-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.event-cards-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper-raised); color: var(--ink-soft); font-size: 11.5px; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+.event-cards-toggle:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.event-cards-legend { color: var(--ink-faint); font-size: 11px; }
+.event-cards-body { margin-top: 8px; }
+.event-notable.is-collapsed .event-cards-body { display: none; }
+/* ---- 无照片球员的「名片」：姓名 + 本站成绩（冠军 / 亚军 / 四强 / 八强 / 16强…），点击进入详情与交手网络 ---- */
+.event-result-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+.event-result-card { --rc-line: #8e9d90; --rc-ink: #55635a; position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid color-mix(in srgb, var(--rc-line) 55%, #cfd3c8); border-radius: 12px; background: linear-gradient(160deg, #fbfaf4 0%, #f1f3ec 100%); box-shadow: 0 3px 10px rgba(29, 33, 28, .06); transition: transform .16s, box-shadow .16s, border-color .16s; }
+.event-result-card.theme-plum { --rc-line: #c78dab; --rc-ink: #84586f; }
+.event-result-card:hover, .event-result-card:focus-within { transform: translateY(-2px); border-color: var(--rc-line); box-shadow: 0 8px 20px rgba(29, 33, 28, .12); }
+.event-result-open { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px 11px 10px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; border-radius: 12px; }
+.event-result-top { display: flex; align-items: flex-start; gap: 8px; }
+.event-result-name { flex: 1 1 auto; min-width: 0; font-family: "Times New Roman", serif; font-size: 13.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 1px; }
+.event-result-avatar { flex: none; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; border: 1.5px solid var(--rc-line); background: #e8eae2; }
+.event-result-initial { display: inline-flex; align-items: center; justify-content: center; font-family: "Times New Roman", serif; font-size: 14px; font-weight: 700; color: var(--rc-ink); }
+.event-result-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 10.5px; line-height: 1.3; color: var(--ink-faint); }
+.event-result-ioc { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; }
+.event-result-count { white-space: nowrap; }
+.event-result-badge { align-self: flex-start; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.5; background: #e6e8e0; color: #4b544c; }
+.event-result-card.is-champ { border-color: #c8a43a; background: linear-gradient(160deg, #fff8e1 0%, #fbf0d0 100%); }
+.event-result-card.is-champ .event-result-badge { background: #c8a43a; color: #fff8e1; }
+.event-result-card.is-runner .event-result-badge { background: #b9bfc4; color: #2c3338; }
+.event-result-card.is-deep .event-result-badge { background: var(--rc-ink); color: #f6f2ea; }
+.event-result-card .event-result-fav { position: absolute; z-index: 2; right: 5px; bottom: 6px; top: auto; width: 22px; height: 22px; font-size: 12px; background: rgba(243, 241, 231, .9); border-color: var(--rc-line); color: var(--rc-ink); }
+.event-result-meta { padding-right: 28px; }
+.event-result-top { flex-wrap: nowrap; }
+.event-result-open { position: relative; }
+.event-result-card .event-result-fav.is-active { background: #a98633 !important; border-color: #e6b422 !important; color: #fff8e1 !important; font-weight: 700; }
+@media (max-width: 1100px) {
+  .event-result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .event-result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .event-result-open { padding: 8px 9px; }
+  .event-result-name { font-size: 12.5px; }
+  .event-result-avatar { width: 26px; height: 26px; }
+  .event-result-card .event-result-fav { width: 21px; height: 21px; right: 4px; }
+  .event-draw-thumb img { max-height: 190px; }
+}
+
+@media (max-width: 1100px) { .event-player-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .event-player-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .event-player-name { font-size: 11.5px; } .event-player-en { font-size: 12px; } .event-player-count { font-size: 9.5px; } }
+/* 窄屏（手机）：每行两张，排名文字不再为角标让位，保证整行显示 */
+@media (max-width: 520px) {
+  .event-player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-player-card { padding: 9px 9px 8px; border-radius: 14px; }
+  .event-player-photo { aspect-ratio: 16 / 12; }
+  .event-player-name { top: 11px; left: 12px; right: 42px; font-size: 11.5px; }
+  .event-player-rank { bottom: 10px; left: 12px; right: 12px; font-size: 9px; }
+  .event-player-tour { right: 9px; top: 8px; bottom: auto; font-size: 8px; padding: 2px 5px; }
+  .event-player-meta { margin-top: 7px; padding-top: 6px; padding-right: 30px; }
+  .event-player-en { font-size: 12px; }
+  .event-player-count { font-size: 9px; }
+  .event-player-fav { right: 6px; bottom: 5px; width: 24px; height: 24px; font-size: 13px; }
+  .event-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-result-name { font-size: 12px; }
+  .event-result-avatar { width: 24px; height: 24px; }
+  .event-draw-thumb img { max-height: 150px; }
+  .event-draw-thumb-cap { left: 6px; right: 6px; font-size: 10px; }
+}
 .city-empty { font-size: 12.5px; color: var(--ink-faint); margin: 8px 0 0; }
 .city-website { display: flex; align-items: baseline; gap: 8px; margin: 7px 0 0; font-size: 12px; flex-wrap: wrap; }
 .city-website a { color: var(--green); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(45, 92, 70, .35); }
@@ -608,7 +753,7 @@ html:not([data-page="data"]) .page-method { display: none; }
 #dataStatus { font-family: var(--mono); }
 
 /* =============================================================
-   个性化平台：收藏按钮 / 积分 / My Tennis / Daily Quiz / Store
+   个性化平台：收藏按钮 / My Tennis / Daily Quiz
    ============================================================= */
 
 /* ---- 页头平台入口 ---- */
@@ -675,14 +820,6 @@ html:not([data-page="data"]) .page-method { display: none; }
 .recent-list li { grid-template-columns: 74px minmax(0, 1fr) auto !important; align-items: center; }
 .recent-list .fav-btn { padding: 1px 7px; font-size: 10.5px; }
 
-/* 网络节点上的收藏星标 */
-.network-star { cursor: pointer; }
-.network-star circle { fill: var(--paper-raised); stroke: var(--line-strong); stroke-width: .8; transition: fill .15s; }
-.network-star text { font-size: 9px; fill: var(--ink-faint); stroke: none; pointer-events: none; }
-.network-star:hover circle { fill: var(--level-slam); stroke: #c99b1b; }
-.network-star.is-active circle { fill: var(--level-slam); stroke: #c99b1b; }
-.network-star.is-active text { fill: #201a05; }
-
 /* ---- 平台提示 ---- */
 .platform-toast {
   position: fixed;
@@ -712,11 +849,7 @@ html:not([data-page="data"]) .page-method { display: none; }
 .profile-identity { flex: 1 1 240px; min-width: 0; }
 .profile-name { margin: 0; font-size: 28px; letter-spacing: -.01em; }
 .profile-meta { margin: 4px 0 0; font-size: 12px; color: var(--ink-faint); }
-.profile-points { text-align: right; padding: 8px 16px; border-left: 1px solid var(--line); }
-.profile-points span { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
-.profile-points strong { display: block; font-size: 34px; line-height: 1.15; color: var(--orange); font-variant-numeric: tabular-nums; }
-.profile-points small { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; color: var(--ink-faint); }
-.profile-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .profile-stats div { background: rgba(29, 33, 28, .04); border-radius: 10px; padding: 9px 11px; }
 .profile-stats strong { display: block; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .profile-stats span { font-size: 10.5px; color: var(--ink-faint); }
@@ -754,6 +887,63 @@ html:not([data-page="data"]) .page-method { display: none; }
 .fav-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-faint); margin-left: auto; }
 .fav-filter select { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper-raised); font-size: 12.5px; }
 .fav-list { display: flex; flex-direction: column; gap: 8px; max-height: 560px; overflow: auto; }
+/* 「我的球员」：卡片墙（卡片 + 右侧基础信息），与地图赛事详情里的彩色球员卡同一版式 */
+.fav-list--cards { display: block; max-height: none; overflow: visible; }
+.mpc-grid { display: flex; flex-direction: column; gap: 10px; }
+.mpc-row { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.mpc-card {
+  --ep-frame: #8e9d90;
+  --ep-frame-soft: #8e9d9055;
+  --ep-tour: #55635a;
+  --ep-glow: rgba(143, 170, 148, .28);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 11px 11px 10px;
+  border: 1px solid color-mix(in srgb, var(--ep-frame) 62%, #52625a);
+  border-radius: 16px;
+  background: radial-gradient(120% 80% at 50% 0%, var(--ep-glow), transparent 62%), linear-gradient(150deg, #313c36 0%, #27312c 55%, #1d2521 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px #161c1826, inset 0 0 0 3px #ffffff0b;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.mpc-card.theme-plum { --ep-frame: #c78dab; --ep-frame-soft: #c78dab55; --ep-tour: #84586f; --ep-glow: rgba(199, 141, 171, .26); }
+.mpc-card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 11px; pointer-events: none; z-index: 3; }
+.mpc-card:hover, .mpc-card:focus-within { transform: translateY(-3px); border-color: var(--ep-frame); box-shadow: 0 18px 34px #161c182e, inset 0 0 0 3px #ffffff0b; }
+.mpc-card:hover .event-player-photo img, .mpc-card .event-player-open:focus-visible .event-player-photo img { transform: scale(1.04); }
+.mpc-card .event-player-photo { aspect-ratio: 5 / 4; }
+.mpc-card .event-player-name { top: 15px; left: 16px; right: 12px; font-size: 12px; }
+.mpc-card .event-player-rank { bottom: 13px; left: 16px; right: 44px; font-size: 9px; }
+.mpc-card .event-player-tour { right: 13px; bottom: 10px; font-size: 8px; padding: 2px 5px; }
+.mpc-card .event-player-meta { margin-top: 9px; padding-top: 8px; padding-right: 0; }
+.mpc-card .event-player-en { font-size: 13px; }
+.mpc-card .event-player-count { font-size: 10px; }
+/* 姓名首字母占位：位于照片之下，照片加载失败被移除（或没有照片）时露出 */
+.mpc-initial { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Times New Roman", serif; font-size: 46px; font-weight: 700; color: var(--ep-frame); opacity: .8; }
+.mpc-card .event-player-photo img { position: relative; z-index: 0; }
+.mpc-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.mpc-info-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mpc-name { font-size: 16px; line-height: 1.3; }
+.mpc-unfav { flex: none; }
+.mpc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 10px 0 0; }
+.mpc-stats div { min-width: 0; padding: 6px 10px; border-radius: 8px; background: rgba(29, 33, 28, .04); }
+.mpc-stats dt { font-size: 10px; letter-spacing: .1em; color: var(--ink-faint); }
+.mpc-stats dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpc-foot { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-faint); }
+@media (max-width: 640px) {
+  .mpc-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mpc-card { max-width: 240px; }
+  .mpc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .fav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .fav-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fav-main strong { font-size: 14px; }
@@ -768,23 +958,26 @@ html:not([data-page="data"]) .page-method { display: none; }
 .mini-btn[disabled] { opacity: .5; cursor: not-allowed; }
 .mini-btn[disabled]:hover { background: var(--paper-raised); color: inherit; }
 
-.ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.ach-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); filter: grayscale(1); opacity: .72; }
-.ach-card.is-unlocked { filter: none; opacity: 1; border-color: rgba(230, 180, 34, .55); background: linear-gradient(135deg, #fbf6e3, #f6f1e2); }
-.ach-icon { font-size: 24px; line-height: 1; flex: none; }
-.ach-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ach-body strong { display: block; font-size: 14px; }
-.ach-body small { display: block; font-size: 11.5px; color: var(--ink-faint); line-height: 1.45; }
-.ach-state { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--ink-faint); flex: none; white-space: nowrap; }
-.ach-card.is-unlocked .ach-state { color: #8a6a12; font-weight: 700; }
-
-.ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; }
-.ledger li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 8px; border-radius: 6px; font-size: 12.5px; }
-.ledger li:nth-child(odd) { background: rgba(29, 33, 28, .035); }
-.ledger-delta { font-variant-numeric: tabular-nums; font-weight: 700; }
-.ledger-delta.is-plus { color: var(--green); }
-.ledger-delta.is-minus { color: #8c3a1c; }
-.ledger-time { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; }
+/* ---- 「我的巡回赛」卡片下方：近两届比赛的签表小图（说明文字在图片正下方，不压在图上） ---- */
+.fav-series { flex-wrap: wrap; }
+.fseries-draws { flex: 1 0 100%; width: 100%; margin-top: 2px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.fseries-draws-title { margin: 0 0 6px; font-size: 11px; letter-spacing: .06em; color: var(--ink-faint); }
+.fseries-draw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fseries-fig { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.fseries-draw { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #102a42; color: #f3f7fb; text-align: left; font: inherit; cursor: zoom-in; box-shadow: 0 4px 14px rgba(16, 42, 66, .16); transition: border-color .15s, box-shadow .15s, transform .15s; }
+button.fseries-draw:hover, button.fseries-draw:focus-visible { border-color: #24506f; box-shadow: 0 8px 22px rgba(16, 42, 66, .26); transform: translateY(-1px); }
+.fseries-draw img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 0%; opacity: .92; transition: opacity .15s; }
+button.fseries-draw:hover img { opacity: 1; }
+.fseries-draw-zoom { position: absolute; right: 8px; top: 7px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 42, 66, .82); color: #e6b422; font-size: 10px; line-height: 1.4; opacity: 0; transition: opacity .15s; }
+button.fseries-draw:hover .fseries-draw-zoom, button.fseries-draw:focus-visible .fseries-draw-zoom { opacity: 1; }
+.fseries-draw-cap { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fseries-draw-cap b { font-family: var(--mono); font-weight: 700; color: var(--ink); margin-right: 2px; }
+.fseries-draw--none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100px; border: 1px dashed var(--line-strong); border-radius: 10px; background: rgba(29, 33, 28, .03); color: var(--ink-faint); font-size: 11.5px; cursor: default; box-shadow: none; text-align: center; }
+.fseries-draws-empty { margin: 0; font-size: 11.5px; color: var(--ink-faint); }
+@media (max-width: 640px) {
+  .fseries-draw-grid { grid-template-columns: minmax(0, 1fr); }
+  .fseries-draw img { height: 130px; }
+}
 
 /* ---- Daily Quiz ---- */
 .quiz-intro h2, .quiz-result h2, .quiz-play h2 { margin: 0 0 8px; font-size: 30px; letter-spacing: -.01em; }
@@ -827,10 +1020,6 @@ html:not([data-page="data"]) .page-method { display: none; }
 .quiz-result .result-headline { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin: 6px 0 4px; }
 .result-score strong { font-size: 54px; line-height: 1; color: var(--orange); font-variant-numeric: tabular-nums; }
 .result-score span { display: block; font-size: 12px; color: var(--ink-faint); margin-top: 4px; }
-.result-points { padding: 10px 16px; border-left: 1px solid var(--line); }
-.result-points span { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
-.result-points strong { font-size: 30px; color: var(--green); font-variant-numeric: tabular-nums; }
-.result-points small { display: block; font-size: 11px; color: var(--ink-faint); }
 .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 10px; }
 .quiz-note { margin: 0; font-size: 11.5px; color: var(--ink-faint); }
 .quiz-history { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -839,101 +1028,6 @@ html:not([data-page="data"]) .page-method { display: none; }
 .quiz-history li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; font-size: 12.5px; padding: 5px 8px; border-radius: 6px; }
 .quiz-history li:nth-child(odd) { background: rgba(29, 33, 28, .035); }
 .quiz-history li span:first-child { font-family: var(--mono); color: var(--ink-faint); }
-
-/* ---- Tennis Store 卡片 ---- */
-.store-hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
-.store-balance span { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
-.store-balance strong { display: block; font-size: 42px; line-height: 1.1; color: var(--orange); font-variant-numeric: tabular-nums; }
-.store-balance small { font-size: 11.5px; color: var(--ink-faint); }
-.store-rules { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); }
-.store-rules span { display: inline-flex; align-items: center; gap: 6px; }
-.store-rules i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.store-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.store-filters { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(29, 33, 28, .07); }
-.store-filters button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; color: var(--ink-soft); }
-.store-filters button.is-active { background: var(--ink); color: var(--paper); }
-.store-kind-filters { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-raised); }
-.store-kind-filters button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; color: var(--ink-soft); cursor: pointer; }
-.store-kind-filters button.is-active { background: var(--orange); color: #fff; }
-.store-filters + .network-count { margin-left: auto; }
-.store-section { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); padding: 18px 20px; margin-bottom: 14px; }
-.store-section .panel-heading { margin-bottom: 12px; }
-
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.tcard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  padding: 14px 16px 12px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--card-accent) 26%, transparent), transparent 62%),
-    linear-gradient(160deg, #1e241f 0%, #2a322b 55%, #1a1f1b 100%);
-  color: #f3f1e7;
-  border: 1px solid color-mix(in srgb, var(--card-accent) 55%, #3a423b);
-  box-shadow: 0 14px 30px rgba(20, 24, 20, .22), inset 0 1px 0 rgba(255, 255, 255, .08);
-  overflow: hidden;
-  transition: transform .18s, box-shadow .18s;
-}
-.tcard::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border-radius: 12px;
-  border: 1px solid rgba(243, 241, 231, .14);
-  pointer-events: none;
-}
-.tcard:hover { transform: translateY(-3px); box-shadow: 0 20px 38px rgba(20, 24, 20, .3); }
-.tcard.rarity-common { --card-accent: #8c8a7e; }
-.tcard.rarity-rare { --card-accent: #3f7fbf; }
-.tcard.rarity-epic { --card-accent: #8c5aa8; }
-.tcard.rarity-legendary { --card-accent: #e6b422; }
-.tcard.rarity-legendary { background: radial-gradient(120% 90% at 50% 0%, rgba(230, 180, 34, .34), transparent 62%), linear-gradient(160deg, #2a2416 0%, #3a2f18 55%, #1f1b11 100%); }
-.tcard.is-owned { opacity: .94; }
-.tcard:not(.is-owned) .tcard-photo img { filter: grayscale(1); }
-.tcard:not(.is-owned):hover .tcard-photo img { filter: grayscale(.7); }
-.tcard.is-compact { padding: 12px 14px 10px; }
-.tcard-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--card-accent) 70%, #f3f1e7); }
-.tcard-number { color: rgba(243, 241, 231, .55); letter-spacing: .04em; }
-.tcard-photo { display: flex; align-items: center; justify-content: center; height: 112px; margin: 10px 0 6px; }
-.tcard-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border-radius: 10px; }
-.tcard-photo img.is-missing { display: none; }
-.tcard-photo.is-player-card { position: relative; height: 260px; margin: 10px 0 12px; overflow: hidden; border: 3px solid color-mix(in srgb, var(--card-accent) 80%, #fff); border-radius: 12px; background: #18221e; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
-.tcard-photo.is-player-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border-radius: 8px; }
-.tcard-photo.is-tournament-card { position: relative; height: 260px; margin: 10px 0 12px; overflow: hidden; border: 3px solid color-mix(in srgb, var(--card-accent) 80%, #fff); border-radius: 12px; background: #18221e; }
-.tcard-photo.is-tournament-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 8px; }
-.tcard:not(.is-owned) .tcard-photo.is-tournament-card img { filter: grayscale(1); }
-.tcard:not(.is-owned):hover .tcard-photo.is-tournament-card img { filter: grayscale(.7); }
-.tcard-photo.is-tournament-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#10171388, transparent 28%, transparent 48%, #101713e8); }
-.tournament-cn, .tournament-en, .tournament-caption { position: absolute; z-index: 2; color: #fff; text-shadow: 0 1px 5px #000; }
-.tournament-cn { top: 11px; left: 12px; font-size: 17px; font-weight: 800; }
-.tournament-en { top: 13px; right: 11px; max-width: 58%; font-size: 10px; text-align: right; letter-spacing: .06em; }
-.tournament-caption { bottom: 12px; left: 12px; right: 12px; display: grid; gap: 4px; }
-.tournament-caption b { font-size: 13px; }
-.tournament-caption span { font-size: 10px; line-height: 1.4; }
-.tcard-overlay-name { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 9px 11px; color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 5px #000; background: linear-gradient(#101713dd, transparent); }
-.tcard-overlay-meta { position: absolute; z-index: 2; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px; color: #fff; font-size: 11px; font-weight: 700; text-shadow: 0 1px 4px #000; background: linear-gradient(transparent, #101713ed); }
-.tour-mark { padding: 3px 6px; border: 1px solid #ffffffa8; border-radius: 4px; letter-spacing: .1em; }
-.tcard-photo .pt-avatar { width: 72px; height: 72px; background: color-mix(in srgb, var(--card-accent) 62%, #1e241f); border: 2px solid color-mix(in srgb, var(--card-accent) 80%, #fff); }
-.tcard-photo .pt-avatar b { font-size: 22px; }
-.tcard-name { margin: 0; font-size: 17px; letter-spacing: .01em; line-height: 1.25; }
-.tcard-sub { margin: 1px 0 0; font-size: 11px; color: rgba(243, 241, 231, .6); font-family: var(--mono); letter-spacing: .03em; }
-.card-stats, .tcard-stats { margin: 10px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
-.card-stats div, .tcard-stats div { min-width: 0; }
-.card-stats dt, .tcard-stats dt { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 241, 231, .5); }
-.card-stats dd, .tcard-stats dd { margin: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-achievement { margin: 10px 0 0; font-size: 12px; color: #f0dca2; line-height: 1.5; }
-.card-info { margin: 8px 0 0; font-size: 11.5px; color: rgba(243, 241, 231, .72); line-height: 1.5; }
-.tcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(243, 241, 231, .14); }
-.tcard-price { font-size: 13px; font-weight: 700; color: #f0dca2; font-variant-numeric: tabular-nums; }
-.owned-flag { font-size: 11px; color: var(--green-bright); }
-.tcard .mini-btn { border-color: rgba(243, 241, 231, .35); background: rgba(243, 241, 231, .08); color: #f3f1e7; }
-.tcard .mini-btn:hover { background: #f0dca2; color: #1e241f; }
-.tcard .mini-btn.redeem { background: #f0dca2; color: #1e241f; border-color: #f0dca2; }
-.tcard .mini-btn.redeem:hover { background: #fff; }
-.tcard .mini-btn[disabled] { opacity: .45; }
-.tcard .mini-btn.redeem[disabled] { background: rgba(243, 241, 231, .1); color: rgba(243, 241, 231, .7); border-color: rgba(243, 241, 231, .25); cursor: not-allowed; }
-.tcard .mini-btn.redeem[disabled]:hover { background: rgba(243, 241, 231, .1); color: rgba(243, 241, 231, .7); }
 
 /* ------------------------------ 响应式 ------------------------------ */
 @media (max-width: 1100px) {
@@ -957,7 +1051,6 @@ html:not([data-page="data"]) .page-method { display: none; }
   .level-bar { grid-template-columns: 84px minmax(0, 1fr) 52px; }
   .network-panel-bottom { flex-direction: column; align-items: flex-start; }
   .profile-head { flex-direction: column; align-items: flex-start; }
-  .profile-points { border-left: 0; padding: 0; text-align: left; }
   .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-form input { min-width: 0; width: 100%; }
   .fav-item { flex-wrap: wrap; }
@@ -965,8 +1058,6 @@ html:not([data-page="data"]) .page-method { display: none; }
   .fav-tabs { width: 100%; overflow-x: auto; }
   .fav-tabs button { flex: 1; white-space: nowrap; }
   .fav-filter { margin-left: 0; }
-  .card-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .store-balance strong { font-size: 32px; }
   .quiz-result .result-headline { gap: 12px; }
   .result-score strong { font-size: 42px; }
   .result-points { border-left: 0; padding: 0; }

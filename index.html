@@ -9,20 +9,19 @@
   <title>球场之上 — 网球地理与关系网络</title>
   <script>
     (() => {
-      const pages = ["home", "data", "map", "network", "mytennis", "quiz", "store"];
+      const pages = ["home", "data", "map", "network", "mytennis", "quiz"];
       const titles = {
         home: "球场之上 — 网球地理与关系网络",
         data: "数据切片 — 球场之上",
         map: "世界地图 — 球场之上",
         network: "关系网络 — 球场之上",
         mytennis: "我的档案 — 球场之上",
-        quiz: "每日答题 — 球场之上",
-        store: "积分商店 — 球场之上"
+        quiz: "每日答题 — 球场之上"
       };
       const params = () => new URLSearchParams(window.location.search);
       const readPage = () => {
         const page = params().get("page");
-        return pages.includes(page) ? page : "home";
+        return pages.includes(page) ? page : "map";
       };
       const readTour = () => params().get("tour") === "wta" ? "wta" : "atp";
       const sync = () => {
@@ -90,30 +89,24 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261218-favorites-official">
-  <script src="./tennis-platform.js?v=20261218-quiz-300" defer></script>
-  <script src="./app.js?v=20261218-favorites-layout2" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261218-capbelow">
+  <script src="./tennis-platform.js?v=20261218-capbelow" defer></script>
+  <script src="./app.js?v=20261218-capbelow" defer></script>
 </head>
 <body>
 <div class="page-frame">
   <header class="site-header">
-    <a class="brand" href="?page=home" data-page-link="home" aria-label="球场之上首页">
+      <a class="brand" href="?page=map" data-page-link="map" aria-label="球场之上世界地图">
       <span class="brand-ball" aria-hidden="true"><img src="./tennis-ball-icon.png" alt=""></span>
       <span>球场之上</span>
     </a>
     <nav class="main-nav" aria-label="主导航">
-      <a href="?page=data" data-page-link="data">数据切片 <span>01</span></a>
-      <a href="?page=map" data-page-link="map">世界地图 <span>02</span></a>
-      <a href="?page=network" data-page-link="network">关系网络 <span>03</span></a>
+      <a href="?page=map" data-page-link="map">世界地图</a>
+      <a href="?page=network" data-page-link="network">关系网络</a>
       <span class="nav-divider" aria-hidden="true"></span>
-      <a href="?page=mytennis" data-page-link="mytennis" class="nav-platform">我的档案 <span>04</span></a>
-      <a href="?page=quiz" data-page-link="quiz" class="nav-platform">每日答题 <span>05</span></a>
-      <a href="?page=store" data-page-link="store" class="nav-platform">积分商店 <span>06</span></a>
+      <a href="?page=mytennis" data-page-link="mytennis" class="nav-platform">我的档案</a>
     </nav>
     <div class="header-tools">
-      <a class="points-badge" href="?page=mytennis" data-page-link="mytennis" aria-label="我的积分余额">
-        <i aria-hidden="true">⬤</i><b id="ptBalance">0</b><small>积分</small>
-      </a>
       <div class="tour-switch" role="group" aria-label="选择巡回赛">
         <button type="button" data-tour-choice="atp" aria-pressed="true">ATP</button>
         <button type="button" data-tour-choice="wta" aria-pressed="false">WTA</button>
@@ -140,9 +133,7 @@
         </div>
         <div class="hero-meta" id="heroMeta"><span>正在读取数据…</span></div>
         <div class="hero-platform-links" aria-label="个性化平台入口">
-          <a href="?page=mytennis" data-page-link="mytennis"><b>我的档案</b><small>个人收藏与积分</small></a>
-          <a href="?page=quiz" data-page-link="quiz"><b>每日答题</b><small>每日五题 · 赢积分</small></a>
-          <a href="?page=store" data-page-link="store"><b>积分商店</b><small>积分兑换收藏卡</small></a>
+          <a href="?page=mytennis" data-page-link="mytennis"><b>我的档案</b><small>个人收藏与答题记录</small></a>
         </div>
       </div>
       <div class="hero-bottom">
@@ -160,7 +151,7 @@
     </section>
 
     <!-- ============================ 数据切片 ============================ -->
-    <section class="page page-data" data-page="data" aria-labelledby="dataTitle">
+    <section class="page page-data" data-page="data" aria-labelledby="dataTitle" hidden>
       <div class="section-heading">
         <div><p class="eyebrow">01 / 数据概览</p><h2 id="dataTitle">先看数据，<br><em>再看地理与网络。</em></h2></div>
         <p class="section-note">所有数字由本地赛果 CSV 即时计算。筛选赛季、级别与场地后，地图与关系网络会同步收窄。</p>
@@ -218,8 +209,7 @@
     <!-- ============================ 世界地图 ============================ -->
     <section class="page page-map" data-page="map" aria-labelledby="mapTitle">
       <div class="section-heading">
-        <div><p class="eyebrow">02 / 巡回赛地图</p><h2 id="mapTitle">按级别着色，<br><em>看见巡回赛的地理重心。</em></h2></div>
-        <p class="section-note">大满贯为黄色、1000 赛为蓝色、500 赛为绿色。点选城市查看赛事卡；「显示 250 及以下」可对比次级赛事的地理分布。</p>
+        <div><h2 id="mapTitle">巡回赛地图</h2></div>
       </div>
 
       <div class="map-toolbar">
@@ -252,11 +242,12 @@
           </div>
         </div>
 
-        <aside class="city-panel" aria-live="polite">
-          <p class="eyebrow">城市 / 赛事信息</p>
-          <div id="cityDetail"><p class="placeholder">在地图上选择城市，或从同城赛事列表进入。</p></div>
-        </aside>
       </div>
+      <aside class="city-panel" id="cityPanel" aria-live="polite" hidden>
+        <button class="city-panel-close" id="cityPanelClose" type="button" aria-label="关闭城市详情">×</button>
+        <p class="eyebrow">城市 / 赛事信息</p>
+        <div id="cityDetail"><p class="placeholder">选择城市查看赛事。</p></div>
+      </aside>
 
       <div class="map-secondary">
         <section class="unlocated-panel">
@@ -277,8 +268,7 @@
     <!-- ============================ 关系网络 ============================ -->
     <section class="page page-network" data-page="network" aria-labelledby="networkTitle">
       <div class="section-heading">
-        <div><p class="eyebrow">03 / 球员交手网络</p><h2 id="networkTitle">交手记录，<br><em>就是一张网络。</em></h2></div>
-        <p class="section-note">节点是球员，边是交手次数。搜索球员可查看其自我中心网络；不搜索时展示当前筛选范围内出场最多的球员之间的连线。</p>
+        <div><h2 id="networkTitle">交手记录网络</h2></div>
       </div>
 
       <div class="network-toolbar">
@@ -324,8 +314,7 @@
     <!-- ============================ My Tennis ============================ -->
     <section class="page page-mytennis" data-page="mytennis" aria-labelledby="myTennisTitle">
       <div class="section-heading">
-        <div><p class="eyebrow">04 / 我的档案</p><h2 id="myTennisTitle">我的收藏，<br><em>我的网球档案。</em></h2></div>
-        <p class="section-note">这里集中查看积分余额、收藏的球员 / 比赛 / 巡回赛、已兑换的卡片与成就徽章。个人数据保存在当前浏览器中。</p>
+        <div><p class="eyebrow">04 / 我的档案</p><h2 id="myTennisTitle">我的收藏</h2></div>
       </div>
 
       <div class="profile-card" id="profileCard" aria-live="polite"></div>
@@ -349,39 +338,17 @@
         <div id="favList" class="fav-list"></div>
       </section>
 
-      <section class="favorites-section" aria-labelledby="myCardsTitle">
-        <div class="panel-heading"><div><p class="eyebrow">我的卡片</p><h3 id="myCardsTitle">我的卡片</h3></div><a class="mini-btn" href="?page=store" data-page-link="store">去积分商店兑换 ↗</a></div>
-        <div id="myCards"></div>
-      </section>
-
-      <section class="favorites-section" aria-labelledby="achTitle">
-        <div class="panel-heading"><div><p class="eyebrow">成就徽章</p><h3 id="achTitle">成就徽章</h3></div></div>
-        <div id="achievementList" class="ach-grid"></div>
-      </section>
-
-      <section class="favorites-section" aria-labelledby="ledgerTitle">
-        <div class="panel-heading"><div><p class="eyebrow">积分流水</p><h3 id="ledgerTitle">积分流水</h3></div></div>
-        <div id="pointLedger" class="ledger-wrap"></div>
-      </section>
     </section>
 
     <!-- ============================ Daily Quiz ============================ -->
-    <section class="page page-quiz" data-page="quiz" aria-labelledby="quizTitle">
+    <section class="page page-quiz" data-page="quiz" aria-labelledby="quizTitle" hidden>
       <div class="section-heading">
-        <div><p class="eyebrow">05 / 每日答题</p><h2 id="quizTitle">每日五题，<br><em>答对赚积分。</em></h2></div>
-        <p class="section-note">每天开放五道固定题，覆盖球员 / 比赛 / 赛事 / 网球历史 / 数据分析。答对得 20 分；查看提示后答对得 15 分。五题全部答对额外 +20 分，答错不扣分。</p>
+        <div><p class="eyebrow">05 / 每日答题</p><h2 id="quizTitle">每日五题，<br><em>回顾这一天。</em></h2></div>
+        <p class="section-note">每天开放五道固定题，覆盖球员 / 比赛 / 赛事 / 网球历史 / 数据分析；题目由本站本地数据生成并按日期固定。</p>
       </div>
       <div id="quizRoot"></div>
     </section>
 
-    <!-- ============================ Tennis Store ============================ -->
-    <section class="page page-store" data-page="store" aria-labelledby="storeTitle">
-      <div class="section-heading">
-        <div><p class="eyebrow">06 / 积分商店</p><h2 id="storeTitle">用积分，<br><em>兑换收藏卡。</em></h2></div>
-        <p class="section-note">年终前十名单与补充球员的集换卡、四大满贯赛事卡均可浏览兑换。积分来自每日答题，兑换成功后卡片自动加入「我的档案」中的「我的卡片」。</p>
-      </div>
-      <div id="storeRoot"></div>
-    </section>
   </main>
 
   <div class="platform-toast" id="platformToast" role="status" aria-live="polite" hidden></div>
